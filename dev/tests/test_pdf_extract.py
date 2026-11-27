@@ -320,18 +320,76 @@ def coverage_chunks():
     ]
 
 
-def test_extract_stops_when_words_of_the_text_layer_are_missing_but_accepts_the_converters_normal_changes(tmp_path, monkeypatch, conversion_log):
+def test_a_page_missing_words_of_the_text_layer_goes_on_the_image_route_and_normal_changes_pass(tmp_path, monkeypatch, conversion_log):
     fake_converter(monkeypatch, coverage_chunks())
     covered = coverage_pdf(tmp_path / "Covered.pdf", "Second page.")
     report = extract_workflow(str(covered), str(tmp_path / "covered"))
     assert report.ok, report.text
+    assert "image pages: none" in report.text
     lost = coverage_pdf(tmp_path / "Lost.pdf", "Second page text continues here.")
-    report = extract_workflow(str(lost), str(tmp_path / "lost"))
-    assert report.text == (
-        "extract FAILED (text_not_covered): page 2: 3 words of the PDF text layer are missing from the extracted page, "
-        "for example: continues text here."
-    )
-    assert read_log(conversion_log)[-1]["failure_class"] == "text_not_covered"
+    batch_dir = tmp_path / "lost"
+    report = extract_workflow(str(lost), str(batch_dir))
+    assert report.ok, report.text
+    assert "image pages: 2 (text_not_covered)" in report.text
+    manifest = read_manifest(batch_dir)
+    (entry,) = manifest["image_pages"]
+    assert (entry["page"], entry["class"], entry["running"]) == (2, "text_not_covered", ["BANKING ON THE EQUATOR"])
+    assert "page 2: 3 words of the PDF text layer are missing from the extracted page, for example: continues text here." in entry["reason"]
+    workers = {worker["name"]: worker for worker in manifest["workers"]}
+    assert list(workers)[-2:] == ["pages-1-1", "image-2"]
+    assert workers["image-2"]["outputs"] == ["pages/p2_fixed.md"]
+    assert "Second page text continues here." in (batch_dir / "pages" / "p2_layer.txt").read_text()
+    rendered = pymupdf.open(lost)[1].get_pixmap(dpi=200)
+    assert png_size(batch_dir / "page_png" / "p2.png") == (rendered.width, rendered.height)
+    assert (batch_dir / "pages" / "p2.md").read_text() == ""
+    prompt = (batch_dir / "prompt_image_2.md").read_text()
+    assert "{{" not in prompt and f"{batch_dir}/pages/p2_layer.txt" in prompt and f"Write exactly one file: {batch_dir}/pages/p2_fixed.md" in prompt
+    assert f"spawn after apply-outline: pages-1-1={batch_dir}/prompt_pages_1-1.md image-2={batch_dir}/prompt_image_2.md" in report.text
+
+
+def test_a_text_box_crossing_a_table_box_from_the_left_makes_an_image_page_that_keeps_its_headings(tmp_path, monkeypatch, conversion_log):
+    document = pymupdf.open()
+    page = document.new_page(width=709, height=499)
+    for (x, y), text in [((42, 50), "2.1.1 Structure"), ((368, 50), "Presentation Format"), ((42, 75), "The 2024 RSPO Principles and Criteria"),
+                         ((60, 120), "Term Definition Applicability"), ((349, 485), "12")]:
+        page.insert_text((x, y), text, fontsize=8)
+    document.save(tmp_path / "Book.pdf")
+    fake_converter(monkeypatch, [chunk(1, [
+        ("section-header", [42, 43, 103, 52], "# **2.1.1 Structure**"),
+        ("section-header", [368, 42, 453, 52], "# **Presentation Format**"),
+        ("text", [42, 64, 338, 104], "The 2024 RSPO Principles and Criteria"),
+        ("table", [45, 93, 664, 448], "|Term|Definition|Applicability|"),
+        ("page-footer", [349, 478, 360, 487], "**12**"),
+    ])])
+    batch_dir = tmp_path / "batch"
+    report = extract_workflow(str(tmp_path / "Book.pdf"), str(batch_dir))
+    assert report.ok, report.text
+    assert "image pages: 1 (table_column_unclear)" in report.text
+    assert (batch_dir / "pages" / "p1.md").read_text() == "<!-- HEADING h1_0 -->\n\n<!-- HEADING h1_1 -->\n"
+    assert json.loads((batch_dir / "headings.json").read_text()) == [
+        {"id": "h1_0", "page": 1, "text": "# **2.1.1 Structure**"}, {"id": "h1_1", "page": 1, "text": "# **Presentation Format**"},
+    ]
+    manifest = read_manifest(batch_dir)
+    assert manifest["tables"] == [] and manifest["image_pages"][0]["running"] == ["**12**"]
+    assert [worker["name"] for worker in manifest["workers"]] == ["outline", "image-1"]
+
+
+def test_missing_words_of_a_table_and_a_figure_with_the_same_id_are_listed_separately(tmp_path, monkeypatch, conversion_log):
+    document = pymupdf.open()
+    page = document.new_page(width=595, height=842)
+    for y, text in [(80, "Ecological links"), (200, "Community Innovation Survey"), (400, "Logo text")]:
+        page.insert_text((LEFT, y), text, fontsize=11)
+    document.save(tmp_path / "Book.pdf")
+    fake_converter(monkeypatch, [chunk(1, [
+        ("text", [60, 60, 560, 100], "Ecological links"),
+        ("table", [60, 185, 560, 220], "|Community|"),
+        ("picture", [60, 385, 560, 420], ""),
+    ])])
+    batch_dir = tmp_path / "batch"
+    report = extract_workflow(str(tmp_path / "Book.pdf"), str(batch_dir))
+    assert report.ok, report.text
+    assert (batch_dir / "tables" / "p1_0_missing.txt").read_text() == "Innovation\nSurvey\n"
+    assert (batch_dir / "figures" / "p1_0_missing.txt").read_text() == "Logo\ntext\n"
 
 
 def test_a_rotated_table_box_spanning_the_other_column_gives_its_text_back_to_the_page(tmp_path, monkeypatch, conversion_log):

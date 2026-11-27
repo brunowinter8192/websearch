@@ -36,6 +36,10 @@ def fixed_page_md(number: int | str) -> str:
     return f"{PAGES_DIR}/p{number}_fixed.md"
 
 
+def page_layer(number: int | str) -> str:
+    return f"{PAGES_DIR}/p{number}_layer.txt"
+
+
 def page_png(number: int | str) -> str:
     return f"{PAGE_PNG_DIR}/p{number}.png"
 
