@@ -142,3 +142,34 @@ Now keyed by kind and id; test with a table and a figure `p1_0`.
 - The first sentence-end strip left a space before `([^18])`, so the paragraph still counted as open. Check the regression after every rule, not only the tests.
 - zsh aborts a command on a glob without match and on `=====`; use python for file surveys.
 - A hook blocks `from src.` in `dev/` files. The regression script loads `src` with `importlib` from a code root given as an argument, which it needs anyway to compare two code versions.
+
+## Recap: how the work ran, what to reuse, what a successor needs
+
+Order of work:
+1. Read everything the brief named.
+2. Traced the join of the integration code on copies of all surviving batches.
+3. Probed RSPO pages 12 and 101 with the real converter (`to_markdown(pages=[11, 100])`, a few seconds).
+4. Surveyed every wide PDF of wise2627 for spreads and viewed its page images.
+5. Replied with a plan and waited for the go. The decisions are recorded above.
+6. Built in small commits, each with tests that fail on the integration code, checked with `git archive integration src config cli.py pytest.ini` plus the new test files in `/tmp/psf/oldtest`.
+7. Ran the regression, judged every changed join on page images, verified through `cli.py`, then wrote DOCS.md and this file.
+
+Reuse:
+- Join regression: `git archive integration src config | tar -x -C <old>`, then `venv/bin/python dev/pdf_simple_flow/join_regression.py <old> <worktree>`. New judgements go into `join_regression_judgements.json`; its keys are `<head>-><tail> <first 40 characters of the tail>`.
+- Several page images in one Read: paste `page_png/p<N>.png` side by side with `pymupdf.Pixmap.copy` at half size. One image per boundary costs too many reads.
+- Spread survey: single-number lines in the top or bottom 12 % per half, `get_text("words")` grouped by block and line. It runs over all PDFs of a folder in seconds.
+- Checking a rotated split: draw two filled rectangles on a rotated page and compare pixel colours of the halves with the rendering of the original. Text cannot show it, because the Hayek scan has none.
+
+For the skill the orchestrator writes:
+- Gone from the skill: the image route of a failed page, the PDF cut with qpdf, the join script for parts, the prompt blocks, the manual alignment of heading levels, `split-spreads` and the reading of `manifest.json`. Extract prints `spawn now:` and `spawn after apply-outline:` with prompt paths.
+- New messages the skill must handle:
+    - `image_text_mismatch` (send the line to the worker `image-<N>`);
+    - `image_page_without_text_layer` (tripwire, PDF not indexed);
+    - `unpaired_flags`, `reject_batch_unclear`, `reject_unknown_batch` (CLI use errors).
+- Still in the skill: the 20-worker limit and `worker-cli wait --timeout 180`, the blocked-worker fallback (page workers only, an image worker stops at `fallback_not_observed`), the footnote-join check after assemble, the sample loop, publish, index, report. The report facts per PDF are in the `publish` output.
+
+Open, not done in this cycle:
+- Alves 2023, COP 5.0 2024 and Breque 2021 are indexed with the wrong joins listed above; a re-run of their assemble needs fresh batches or the `/tmp` batches.
+- Baumol 1991 and Clark & Lee 2015 are indexed unsplit (user decision: no action).
+- The RapidOCR stderr line `The text detection result is empty` reaches the redirected CLI output.
+- Duplicate constant names `HYPHENATED_END` and `PICTURE_TEXT_MARKUP` in `extract.py` and `assemble.py` predate this cycle and were left.
