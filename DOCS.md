@@ -14,9 +14,9 @@ File logging is configured as the first step of main, before argparse runs; no s
 
 ## Modules
 
-### cli.py (332 LOC)
+### cli.py (380 LOC)
 
-**Purpose:** CLI entry point: main sets up rotating file logging and the browser at-exit cleanup, then dispatches the seven subcommands to their workflows in src/search, src/scraper, src/crawler and src/pdf.
+**Purpose:** CLI entry point: main sets up rotating file logging and the browser at-exit cleanup, then dispatches the seven subcommands to their workflows in src/search, src/scraper, src/crawler and src/pdf. The pdf subcommands take `--batch-dir` repeated and print one block per batch; several `extract` runs go to parallel processes.
 **Reads:** CLI arguments, the disk cache of search pools (drilldown path).
 **Writes:** the rotating CLI log under src/logs, stdout, the URL file of the discovery subcommand, and (through src/crawler) the discovery and closing records of the deep dive run log.
 **Called by:** invoked directly as the CLI entry point; no importer.

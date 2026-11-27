@@ -148,9 +148,28 @@ def split_counts(split: SplitResult) -> dict:
 
 def format_summary(manifest: dict, runs: list[dict], target: Path, split: SplitResult) -> str:
     applied = sum(len(run["applied"]) for run in runs)
+    image_pages = " ".join(f"{entry['page']} ({entry['class']})" for entry in manifest.get("image_pages", []))
+    spreads = " ".join(str(number) for number in manifest.get("spreads", []))
     return "\n".join([
         f"publish ok: {target}",
+        f"pages: {manifest['pages']}",
+        f"spreads split into two pages: {spreads or 'none'}",
+        f"image pages: {image_pages or 'none'}",
         f"sample runs: {len(runs)}, pages sampled: {len(sampled_pages(runs))} of {manifest['pages']}, corrections applied: {applied}",
+        *[describe_run(run) for run in runs],
         f"paragraphs split: {split.paragraphs_split} (tables: {split.tables_split}), "
         f"limit {PARAGRAPH_LIMIT_BYTES} bytes, left over the limit: {split.paragraphs_over_limit}",
     ])
+
+
+def describe_run(run: dict) -> str:
+    pages_of = {excerpt["file"]: excerpt["pages"] for excerpt in run["excerpts"]}
+    applied = [page for name in run["applied"] for page in pages_of[name]]
+    duplicates = [page for name in run.get("duplicates", []) for page in pages_of[name]]
+    rejected = [page for name in run["rejected"] if name not in run.get("duplicates", []) for page in pages_of[name]]
+    return (
+        f"  run {run['run']}: pages {' '.join(str(page) for page in run['pages'])}; "
+        f"applied pages {' '.join(str(page) for page in applied) or 'none'}; "
+        f"rejected pages {' '.join(str(page) for page in rejected) or 'none'}; "
+        f"rejected as duplicate pages {' '.join(str(page) for page in duplicates) or 'none'}"
+    )

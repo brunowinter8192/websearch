@@ -144,6 +144,11 @@ def test_publish_splits_a_long_correction_to_the_paragraph_limit_and_logs_the_ru
     report = publish_workflow(str(merged), str(tmp_path / "out"))
     assert report.ok
     assert "sample runs: 2, pages sampled: 18 of 85, corrections applied: 1" in report.text
+    lines = report.text.splitlines()
+    assert "image pages: none" in lines and "spreads split into two pages: none" in lines
+    applied_pages = " ".join(str(page) for page in run["excerpts"][0]["pages"])
+    assert f"  run 1: pages {' '.join(str(page) for page in run['pages'])}; applied pages {applied_pages}; rejected pages none; rejected as duplicate pages none" in lines
+    assert f"  run 2: pages {' '.join(str(page) for page in second['pages'])}; applied pages none; rejected pages none; rejected as duplicate pages none" in lines
     book = (tmp_path / "out" / "Book.md").read_text()
     assert [path.name for path in (tmp_path / "out").iterdir()] == ["Book.md"]
     assert max(len(paragraph.encode("utf-8")) for paragraph in book.split("\n\n")) <= 900

@@ -6,21 +6,21 @@ PDF to markdown tooling for the websearch-pdf skill: extracts the text layer (OC
 
 ## Public Interface
 
-`__init__.py` is empty. Entry path is `python cli.py pdf split-spreads|extract|status|apply-outline|assemble|fallback|sample|sample-report|sample-close|publish|stats`; cli.py imports the eleven workflow functions. Other modules are internal.
+`__init__.py` is empty. Entry path is `python cli.py pdf extract|status|apply-outline|assemble|fallback|sample|sample-report|sample-close|publish|stats`; every command except `stats` takes `--batch-dir` repeated and prints one block per batch (`extract` pairs it with `--pdf`, `fallback` with `--worker`). cli.py imports the ten workflow functions. Other modules are internal.
 
 ## Flow
 
-split-spreads, before extract: a PDF whose pages show two book pages side by side in, a copy with one book page per page out. extract: PDF in, pymupdf4llm with RapidOCR, start record logged; text layer coverage checked per page; paragraph starts split except on OCR pages and invisible OCR text layers over scans; page files with placeholders, table, figure and formula crops, missing-word lists of regions, headings, bookmarks, page images, worker prompts and manifest (with the page-1 running boxes kept in the page) out. Workers write the `_fixed` files; status judges each worker by its expected files, a file still holding the pending line counts as missing. fallback, only for a page worker blocked by the content filter: its missing page files pre-filled from the outlined pages under the pending line, plus an edit-only prompt for one new worker. apply-outline: the outline worker's levels into the page files the page workers read. assemble: every worker complete, listed region words present in the fixed regions, fixed pages joined over page boundaries (page-1 running boxes of the manifest are no join target, table notes are no footnotes), placeholders replaced, `<STEM>.md` in the batch directory. sample loop and publish: as before, on `<STEM>.md`; sample-report marks and sample-close rejects an excerpt whose only change inserts text that already ends a paragraph on an earlier page (a page join carried it there). stats: log in, summary text out.
+extract: PDF in, a PDF whose wide pages show two book pages is split into a copy with one book page per page first; pymupdf4llm with RapidOCR, start record logged; a page that fails with an observed page-level class (column table, text coverage, paragraph start) becomes an image page: its text layer, a 200 dpi image, its converter headings and one image worker; other pages get page files with placeholders, table, figure and formula crops, missing-word lists of regions, page images; headings, bookmarks, worker prompts and manifest out. Workers write the `_fixed` files; status judges each worker by its expected files, a file still holding the pending line counts as missing. fallback, only for a page worker blocked by the content filter: its missing page files pre-filled from the outlined pages under the pending line, plus an edit-only prompt for one new worker. apply-outline: the outline worker's levels into the page files the page workers read. assemble: every worker complete, then every check reported at once (listed region words, placeholders, heading marks, image pages against their text layer), fixed pages joined over page boundaries (page-1 running boxes of the manifest are no join target, table notes are no footnotes, pipe tables and bold-only lines never join), placeholders replaced, `<STEM>.md` in the batch directory. sample loop and publish: as before, on `<STEM>.md`, publish prints pages, spreads, image pages and per sample run the applied and rejected pages; sample-report marks and sample-close rejects an excerpt whose only change inserts text that already ends a paragraph on an earlier page (a page join carried it there). stats: log in, summary text out.
 
 ## Modules
 
-### extract.py (619 LOC)
+### extract.py (780 LOC)
 
-**Purpose:** Orchestrates extract: start record, converter run, rotated-table and column-table repair, formula detection, coverage check, page files with placeholders and paragraph starts split, crops, page images, worker prompts, manifest.
+**Purpose:** Orchestrates extract: start record, spread split, converter run, rotated-table and column-table repair, formula detection, coverage check, image pages, page files, crops, page images, worker prompts, manifest.
 **Reads:** the PDF, `config/pdf_models.json`, `prompts/`.
-**Writes:** the batch directory (removes its own stale files there, `samples/` and the working book), including `<id>_missing.txt` for table and figure regions; `extract_log.txt` with the converter stdout; start record or failure end record in the conversion log.
+**Writes:** the batch directory (removes its own stale files there, `samples/` and the working book), including `split.pdf` for a spread PDF, `<id>_missing.txt` for table and figure regions and `pages/p<N>_layer.txt` for image pages; `extract_log.txt` with the converter stdout; start record or failure end record in the conversion log.
 **Called by:** cli.py.
-**Calls out:** pymupdf, pymupdf4llm (with pymupdf-layout), rapidocr, onnxruntime.
+**Calls out:** pymupdf, pymupdf4llm (with pymupdf-layout), rapidocr, onnxruntime, the `pdftotext` binary (poppler).
 
 ---
 
@@ -54,27 +54,17 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ---
 
-### split_spreads.py (62 LOC)
+### assemble.py (427 LOC)
 
-**Purpose:** Orchestrates the split-spreads command: every page clearly wider than high becomes two pages, its left and its right half; a PDF without such a page is not written.
-**Reads:** the PDF.
-**Writes:** the split PDF at `--out`.
-**Called by:** cli.py.
-**Calls out:** pymupdf.
-
----
-
-### assemble.py (348 LOC)
-
-**Purpose:** Orchestrates assemble: completeness, listed region words, placeholder and heading mark checks (the marks of a page as a set, their order is free), page boundary join, placeholder replacement, quote normalization, the working book.
-**Reads:** manifest, outlined and fixed page files, fixed table, figure and formula files, region `_missing.txt` files, `samples/` (refuses once sampling started).
+**Purpose:** Orchestrates assemble: completeness, all checks of all pages in one report (region words, placeholders, heading marks as a set, image pages against their text layer), page boundary join, placeholder replacement, quote normalization, the working book.
+**Reads:** manifest, outlined and fixed page files, image page text layers, fixed table, figure and formula files, region `_missing.txt` files, `samples/` (refuses once sampling started).
 **Writes:** `<STEM>.md` in the batch directory; an end record in the conversion log when a worker is incomplete or assemble fails.
 **Called by:** cli.py.
 **Calls out:** none.
 
 ---
 
-### sample.py (154 LOC)
+### sample.py (153 LOC)
 
 **Purpose:** Orchestrates the sample command: draws the pages of the next run among pages never sampled, cuts excerpts, writes the run file, the sampling prompt for the whole run and one prompt per part of `SAMPLE_PART_EXCERPTS` excerpts for parallel workers.
 **Reads:** manifest, the working book, earlier run files.
@@ -114,9 +104,9 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ---
 
-### publish.py (156 LOC)
+### publish.py (175 LOC)
 
-**Purpose:** Orchestrates the publish command: refuses before the sample loop ended, splits over-long paragraphs, atomic write of `<STEM>.md` to the output directory.
+**Purpose:** Orchestrates the publish command: refuses before the sample loop ended, splits over-long paragraphs, atomic write of `<STEM>.md` to the output directory, prints the report facts of the PDF.
 **Reads:** manifest, run files, the working book.
 **Writes:** the markdown file in the output directory (atomic); the ok end record in the conversion log.
 **Called by:** cli.py.
@@ -134,9 +124,9 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ---
 
-### coverage.py (141 LOC)
+### coverage.py (138 LOC)
 
-**Purpose:** Text layer coverage of the extracted pages: stops extract on words missing outside regions, returns words missing inside table and figure regions.
+**Purpose:** Text layer coverage of the extracted pages: the pages with words missing outside regions, and the words missing inside each table and figure region (keyed by kind and id).
 **Reads:** the converted PDF pages.
 **Writes:** none.
 **Called by:** extract.py, assemble.py, sample_duplicates.py.
@@ -144,9 +134,9 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ---
 
-### batch_files.py (75 LOC)
+### batch_files.py (79 LOC)
 
-**Purpose:** Names and paths of the batch layout including region missing-word files, placeholder lines, the pending line of fallback pre-fills, the bare page number pattern, JSON reading.
+**Purpose:** Names and paths of the batch layout including region missing-word files, image page text layers, placeholder lines, the pending line of fallback pre-fills, the bare page number pattern, JSON reading.
 **Reads:** JSON files of the batch directory.
 **Writes:** none.
 **Called by:** extract.py, apply_outline.py, assemble.py, fallback.py, worker_outputs.py, sample.py.
@@ -164,7 +154,7 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ---
 
-### sample_runs.py (90 LOC)
+### sample_runs.py (89 LOC)
 
 **Purpose:** Page marker lines and run files of the sample loop: loading, writing, sampled pages, loop end rule, merge of the part findings into `findings.md`, changed excerpts and their marker check.
 **Reads:** `samples/run_<k>/` files.
@@ -216,6 +206,6 @@ split-spreads, before extract: a PDF whose pages show two book pages side by sid
 
 ## State
 
-None in memory. Persistent state is the conversion log under `src/logs/` and the batch directory: extract writes the manifest, prompts, `pages/p<N>.md`, `page_png/`, `tables/`, `figures/` and `formulas/` crops with `_current.md` (and `_missing.txt` where the converter text lacks printed words), `headings.json`, `bookmarks.json`; workers write the `_fixed` files and `headings_fixed.json`; apply-outline writes `pages/p<N>_outlined.md`; fallback writes pre-filled `pages/p<N>_fixed.md` and `prompt_fallback_<worker>.md`, the fallback worker edits those files and releases each by removing the pending line; assemble and sample-close write `<STEM>.md`; sample and the sampling worker write `samples/run_<k>/`.
+None in memory. Persistent state is the conversion log under `src/logs/` and the batch directory: extract writes the manifest (with `image_pages` and `spreads`), prompts, `split.pdf` for a spread PDF, `pages/p<N>.md`, `pages/p<N>_layer.txt` for image pages, `page_png/`, `tables/`, `figures/` and `formulas/` crops with `_current.md` (and `_missing.txt` where the converter text lacks printed words), `headings.json`, `bookmarks.json`; workers write the `_fixed` files (an image worker the whole `pages/p<N>_fixed.md` of its page) and `headings_fixed.json`; apply-outline writes `pages/p<N>_outlined.md`; fallback writes pre-filled `pages/p<N>_fixed.md` and `prompt_fallback_<worker>.md`, the fallback worker edits those files and releases each by removing the pending line; assemble and sample-close write `<STEM>.md`; sample and the sampling worker write `samples/run_<k>/`.
 
-Prompt templates live in `prompts/`: repair workers (`tables_prompt.md`, `figures_prompt.md`, `formulas_prompt.md`, `outline_prompt.md`, `pages_prompt.md`), the edit-only fallback for a blocked page worker (`fallback_pages_prompt.md`) and sampling worker (`sample_prompt.md`, `sample_excerpt_steps.md`). Details, decisions and observed evidence: process-docs/pdf_repair_flow (this design), process-docs/pdf_image_flow (the sample loop and the earlier image-only flow), process-docs/pdf_form (form rules).
+Prompt templates live in `prompts/`: repair workers (`tables_prompt.md`, `figures_prompt.md`, `formulas_prompt.md`, `outline_prompt.md`, `pages_prompt.md`), the image worker of one failed page (`image_page_prompt.md`), the edit-only fallback for a blocked page worker (`fallback_pages_prompt.md`) and sampling worker (`sample_prompt.md`, `sample_excerpt_steps.md`). Details, decisions and observed evidence: process-docs/pdf_repair_flow (this design), process-docs/pdf_simple_flow (image pages inside the batch, spreads in extract, join rules for pipe tables, bold lines and list items), process-docs/pdf_image_flow (the sample loop and the earlier image-only flow), process-docs/pdf_form (form rules).

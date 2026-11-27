@@ -1,0 +1,9 @@
+### _2.2 Relation with the concept of Society 5.0_
+
+The concepts of Society 5.0 and Industry 5.0 are related in the sense that both concepts refer to a fundamental shift of our society and economy towards a new paradigm.
+
+The concept of Society 5.0 was presented by Keidanren, Japan's most important business federation, in 2016. It has subsequently been promoted by the Japanese government. Japan essentially takes the digitalisation and transformation dimensions, mainly situated on the level of individual organisations and parts of society, to a full national transformational strategy, policy and even philosophy.
+
+In the “Societies” concept, the way in which people ensure their livelihood is directly related to the way they build their society. The numbering up to "5" results from a very different and much longer time scale than that of industrial revolutions. The first two "Societies" correspond to the pre-industrial periods (until the end of the 18<sup>th</sup> century) and are respectively related to the hunting/gathering and the agricultural economies. Society 3.0 is an industrial society and corresponds more or less to the period of the first, the second and part of the third industrial revolutions. Society 4.0 is characterized by the dominance of "information" and we can say that it evolved from a highly digitised version of the third industrial revolution, up until today.
+
+Society 5.0 attempts to balance economic development with the resolution of societal and environmental problems. It is not restricted to the manufacturing sector but addresses larger social challenges based on the integration of physical and virtual spaces. Society 5.0 is a society in which advanced IT technologies, Internet of Things, robots, artificial intelligence and augmented reality are actively used in every day life, industry, healthcare and other spheres of activity, not primarily for economic advantage but for the benefit and convenience of each citizen.

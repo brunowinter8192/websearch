@@ -8,6 +8,7 @@ import json
 import logging
 import sys
 from datetime import datetime, timezone
+from concurrent.futures import ProcessPoolExecutor
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 from urllib.parse import urlparse
@@ -26,7 +27,6 @@ from src.pdf.report import WorkflowError
 from src.pdf.sample import sample_workflow
 from src.pdf.sample_close import sample_close_workflow
 from src.pdf.sample_report import sample_report_workflow
-from src.pdf.split_spreads import split_spreads_workflow
 from src.pdf.stats import stats_workflow
 from src.pdf.status import status_workflow
 from src.scraper.chromium_scrape import scrape_url_chromium_workflow
@@ -37,6 +37,19 @@ from src.search.query_logger import log_query
 from src.search.search_web import search_web_workflow
 
 logger = logging.getLogger(__name__)
+
+PDF_WORKFLOWS = {
+    "extract": extract_workflow,
+    "status": status_workflow,
+    "apply-outline": apply_outline_workflow,
+    "assemble": assemble_workflow,
+    "fallback": fallback_workflow,
+    "sample": sample_workflow,
+    "sample-report": sample_report_workflow,
+    "sample-close": sample_close_workflow,
+    "publish": publish_workflow,
+    "stats": stats_workflow,
+}
 
 HELP_TEXT = (
     "This CLI has no help text. Invoke one of the skills via the Skill tool "
@@ -138,42 +151,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("collection", help="Target RAG collection name")
     p.add_argument("urls", nargs="+", help="URL(s) previously scraped via scrape_url_chromium")
 
-    p = sub.add_parser("pdf", help="PDF to markdown conversion tooling: split-spreads, extract, status, apply-outline, assemble, fallback, sample, sample-report, sample-close, publish, stats.")
+    p = sub.add_parser("pdf", help="PDF to markdown conversion tooling: extract, status, apply-outline, assemble, fallback, sample, sample-report, sample-close, publish, stats.")
     pdf_sub = p.add_subparsers(dest="pdf_cmd", required=True)
 
-    pp = pdf_sub.add_parser("split-spreads", help="Write a copy of a PDF in which every page that shows two book pages side by side is split into two pages.")
-    pp.add_argument("--pdf", required=True, help="Path to the PDF")
-    pp.add_argument("--out", required=True, help="Path of the split PDF to write")
-
     pp = pdf_sub.add_parser("extract", help="Extract the text layer (OCR for scans) into page files, table and figure crops, headings, worker prompts and manifest.")
-    pp.add_argument("--pdf", required=True, help="Path to the PDF")
-    pp.add_argument("--batch-dir", required=True, help="Directory for extraction, prompts, manifest, worker output and samples")
+    pp.add_argument("--pdf", required=True, action="append", help="Path to the PDF (repeatable, the n-th --pdf goes with the n-th --batch-dir)")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory for extraction, prompts, manifest, worker output and samples")
 
     pp = pdf_sub.add_parser("status", help="Per worker: complete, or incomplete with the files still missing.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
 
     pp = pdf_sub.add_parser("apply-outline", help="Write the heading levels of the outline worker into the page files for the page workers.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
 
     pp = pdf_sub.add_parser("assemble", help="Join the fixed pages, tables and figures in page order into <STEM>.md in the batch directory.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
 
     pp = pdf_sub.add_parser("fallback", help="For a page worker blocked by the content filter: pre-fill its missing pages and write an edit-only prompt.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
-    pp.add_argument("--worker", required=True, help="Name of the blocked worker as in the manifest, e.g. pages-21-25")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
+    pp.add_argument("--worker", required=True, action="append", help="Name of the blocked worker as in the manifest, e.g. pages-21-25 (the n-th --worker goes with the n-th --batch-dir)")
 
     pp = pdf_sub.add_parser("sample", help="Open the next sample run: draw 10 percent new pages, write excerpts, the sampling prompt and one prompt per part for parallel workers.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
 
     pp = pdf_sub.add_parser("sample-report", help="Write the report of the open sample run: pages, findings, every correction before and after.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
 
     pp = pdf_sub.add_parser("sample-close", help="Close the open sample run: write the accepted corrections into <STEM>.md.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
-    pp.add_argument("--reject", type=int, action="append", default=[], help="Sampled page whose correction is not applied (repeatable)")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
+    pp.add_argument("--reject", action="append", default=[], help="Sampled page whose correction is not applied, PAGE or BATCH_DIR:PAGE (repeatable)")
 
     pp = pdf_sub.add_parser("publish", help="After the sample loop ended: split long paragraphs and write <STEM>.md to the output directory.")
-    pp.add_argument("--batch-dir", required=True, help="Directory written by extract")
+    pp.add_argument("--batch-dir", required=True, action="append", help="Directory written by extract (repeatable, one result block each)")
     pp.add_argument("--out-dir", required=True, help="Directory for the finished <STEM>.md")
 
     pp = pdf_sub.add_parser("stats", help="Conversion statistics from the conversion log.")
@@ -278,37 +287,69 @@ def _write_discovery_output(result, url_file: str) -> None:
 
 def _dispatch_pdf(args) -> None:
     try:
-        report = _run_pdf_command(args)
+        jobs = _pdf_jobs(args)
     except WorkflowError as error:
         print(f"pdf {args.pdf_cmd} FAILED ({error.failure_class}): {error}", file=sys.stderr)
         sys.exit(1)
-    print(report.text)
-    if not report.ok:
+    results = _run_pdf_jobs(jobs)
+    for (batch_dir, _, _), (text, _) in zip(jobs, results):
+        if batch_dir is not None:
+            print(f"batch: {batch_dir}")
+        print(text)
+        print()
+    if not all(ok for _, ok in results):
         sys.exit(1)
 
 
-def _run_pdf_command(args):
-    if args.pdf_cmd == "split-spreads":
-        return split_spreads_workflow(args.pdf, args.out)
-    if args.pdf_cmd == "extract":
-        return extract_workflow(args.pdf, args.batch_dir)
-    if args.pdf_cmd == "status":
-        return status_workflow(args.batch_dir)
-    if args.pdf_cmd == "apply-outline":
-        return apply_outline_workflow(args.batch_dir)
-    if args.pdf_cmd == "assemble":
-        return assemble_workflow(args.batch_dir)
-    if args.pdf_cmd == "fallback":
-        return fallback_workflow(args.batch_dir, args.worker)
-    if args.pdf_cmd == "sample":
-        return sample_workflow(args.batch_dir)
-    if args.pdf_cmd == "sample-report":
-        return sample_report_workflow(args.batch_dir)
-    if args.pdf_cmd == "sample-close":
-        return sample_close_workflow(args.batch_dir, args.reject)
-    if args.pdf_cmd == "publish":
-        return publish_workflow(args.batch_dir, args.out_dir)
-    return stats_workflow(args.since)
+def _pdf_jobs(args) -> list[tuple[str | None, str, tuple]]:
+    command = args.pdf_cmd
+    if command == "stats":
+        return [(None, command, (args.since,))]
+    batch_dirs = args.batch_dir
+    if command == "extract":
+        return [(batch_dir, command, (pdf, batch_dir)) for pdf, batch_dir in _paired(args.pdf, batch_dirs, "--pdf")]
+    if command == "fallback":
+        return [(batch_dir, command, (batch_dir, worker)) for worker, batch_dir in _paired(args.worker, batch_dirs, "--worker")]
+    if command == "sample-close":
+        rejects = _rejects_by_batch(args.reject, batch_dirs)
+        return [(batch_dir, command, (batch_dir, rejects[batch_dir])) for batch_dir in batch_dirs]
+    if command == "publish":
+        return [(batch_dir, command, (batch_dir, args.out_dir)) for batch_dir in batch_dirs]
+    return [(batch_dir, command, (batch_dir,)) for batch_dir in batch_dirs]
+
+
+def _paired(values: list[str], batch_dirs: list[str], flag: str) -> list[tuple[str, str]]:
+    if len(values) != len(batch_dirs):
+        raise WorkflowError("unpaired_flags", f"{len(values)} times {flag} but {len(batch_dirs)} times --batch-dir, each --batch-dir needs its own {flag}")
+    return list(zip(values, batch_dirs))
+
+
+def _rejects_by_batch(values: list[str], batch_dirs: list[str]) -> dict[str, list[int]]:
+    rejects = {batch_dir: [] for batch_dir in batch_dirs}
+    for value in values:
+        target, _, page = value.rpartition(":")
+        if not target and len(batch_dirs) > 1:
+            raise WorkflowError("reject_batch_unclear", f"--reject {value} names no batch dir, with several batch dirs write BATCH_DIR:PAGE")
+        matches = [batch_dir for batch_dir in batch_dirs if not target or Path(batch_dir).resolve() == Path(target).resolve()]
+        if not matches or not page.isdigit():
+            raise WorkflowError("reject_unknown_batch", f"--reject {value} does not name a page of one of the given batch dirs")
+        rejects[matches[0]].append(int(page))
+    return rejects
+
+
+def _run_pdf_jobs(jobs: list[tuple[str | None, str, tuple]]) -> list[tuple[str, bool]]:
+    if len(jobs) > 1 and jobs[0][1] == "extract":
+        with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
+            return list(pool.map(_run_pdf_job, [command for _, command, _ in jobs], [values for _, _, values in jobs]))
+    return [_run_pdf_job(command, values) for _, command, values in jobs]
+
+
+def _run_pdf_job(command: str, values: tuple) -> tuple[str, bool]:
+    try:
+        report = PDF_WORKFLOWS[command](*values)
+    except WorkflowError as error:
+        return f"pdf {command} FAILED ({error.failure_class}): {error}", False
+    return report.text, report.ok
 
 
 def _dispatch_deep_dive_record(args) -> None:

@@ -371,9 +371,9 @@ Synthetic or captured inputs (JSON items, HTML fixtures, monkeypatched clients) 
 
 **Purpose:** Dropped items are reported: frameless document responses, unreadable lock sidecars raise, malformed links, RSC rows and JSON-LD blocks.
 
-### test_pdf_extract.py (507 LOC)
+### test_pdf_extract.py (623 LOC)
 
-**Purpose:** `extract`: real converter run on a generated PDF (files, workers, prompts, bookmarks, start record, clean stdout), and with a fake converter on real pages: indented line splits a glued paragraph, no split on an OCR page or on a page whose text layer is invisible OCR over a scan, placeholders, crops and region workers, formulas in their observed shapes with title and footnote classes, lone equation number, bracket row, hanging-indent references, images and crops from the unmodified PDF, unknown box class, stale-file cleanup, missing PDF, text layer coverage (normal converter changes pass, a lost sentence stops), rotated table giving the other column back, table box reaching into the text column, drop cap, tiny hidden text, moved note mark, page-1 running boxes listed in the manifest, words missing in a table listed for its worker.
+**Purpose:** `extract`: real converter run on a generated PDF (files, workers, prompts, bookmarks, start record, clean stdout), and with a fake converter on real pages: indented line splits a glued paragraph, no split on an OCR page or on a page whose text layer is invisible OCR over a scan, placeholders, crops and region workers, formulas in their observed shapes with title and footnote classes, lone equation number, bracket row, hanging-indent references, images and crops from the unmodified PDF, unknown box class, stale-file cleanup, missing PDF, text layer coverage (normal converter changes pass, a page with a lost sentence becomes an image page with its text layer, image and prompt), a text box crossing a table box from the left makes an image page that keeps its converter headings, missing-word lists of a table and a figure with the same id kept apart, a rotated scan spread and a page with consecutive page numbers in its halves split into two pages while a two-column landscape page is not, rotated table giving the other column back, table box reaching into the text column, drop cap, tiny hidden text, moved note mark, page-1 running boxes listed in the manifest, words missing in a table listed for its worker.
 
 ### test_pdf_status.py (68 LOC)
 
@@ -383,9 +383,9 @@ Synthetic or captured inputs (JSON items, HTML fixtures, monkeypatched clients) 
 
 **Purpose:** `apply-outline`: levels replace heading placeholders, level 0 keeps the line without marks, a missed line with trailing space, rerun gives the same result, missed line not found, missed line absent on its named page marked on the one page holding it, incomplete outline refused.
 
-### test_pdf_assemble.py (630 LOC)
+### test_pdf_assemble.py (755 LOC)
 
-**Purpose:** `assemble` on the observed page boundary cases: paragraph completed before its page's footnotes, new paragraph stays, hyphen join, footnote continuation, skipped table pages, captions and notes, skipped figure and caption, page numbers, no join after a finished paragraph or before a heading, italic page number, open paragraph and footnote before a heading, ambiguity tripwire (no text before the next page's first footnote), reference list items, caption labels and titles, notes and text around tables, symbol-marked and labelled table notes, uppercase text after a table, lowercase text after a figure, semicolon, paragraph and footnote both running on, footnote continuation in a converter footnote box, open footnote continued before the next page's first footnote, page-1 running footer and e-mail address ending as no join target, paragraphs after a footnote definition as footnote text, footnote continuation on a page without footnotes, only lowercase fallback for an open footnote, body continuation past a page of only footnotes, closing quote glyph, trailing tag, citation, bold title and URL endings, enumerated items, picture-text page numbers, imprint lines; formula placeholder replaced; listed region words required in the fixed region; heading characters corrected versus heading marks changed; incomplete worker, lost placeholder, missing outline, sampling started.
+**Purpose:** `assemble` on the observed page boundary cases: paragraph completed before its page's footnotes, new paragraph stays, hyphen join, footnote continuation, skipped table pages, captions and notes, skipped figure and caption, page numbers, no join after a finished paragraph or before a heading, italic page number, open paragraph and footnote before a heading, ambiguity tripwire (no text before the next page's first footnote), reference list items, caption labels and titles, notes and text around tables, symbol-marked and labelled table notes, uppercase text after a table, lowercase text after a figure, semicolon, paragraph and footnote both running on, footnote continuation in a converter footnote box, open footnote continued before the next page's first footnote, page-1 running footer and e-mail address ending as no join target, paragraphs after a footnote definition as footnote text, footnote continuation on a page without footnotes, only lowercase fallback for an open footnote, body continuation past a page of only footnotes, closing quote glyph, trailing tag, citation, bold title and URL endings, enumerated items, picture-text page numbers, imprint lines, pipe tables (no target, no continuation, also across table pages), bold-only lines (no continuation), open list items (lowercase continuation or the rest of a running sentence joins; an uppercase paragraph or another item does not), link endings and note marks in parentheses; formula placeholder replaced; listed region words required in the fixed region; heading characters corrected versus heading marks changed; incomplete worker, lost placeholder, missing outline, sampling started; one call reports every failing page and file; an image page checked against its text layer without its printed page number.
 
 ### test_pdf_fallback.py (71 LOC)
 
@@ -395,9 +395,9 @@ Synthetic or captured inputs (JSON items, HTML fixtures, monkeypatched clients) 
 
 **Purpose:** `sample`: 10 percent per 50-page block, only never-sampled pages, exhaustion after every page, seeded draw, excerpt boundaries (page before, book ends, neighbours, missing marker), run directory and prompt with page images, one open run at a time.
 
-### test_pdf_sample_loop.py (158 LOC)
+### test_pdf_sample_loop.py (185 LOC)
 
-**Purpose:** The sample loop end to end: report with findings and before and after text, close writes corrections back, loop end without correction or after every page, rejected corrections, publish refusals and the published book with a long correction split to the limit and its end record.
+**Purpose:** The sample loop end to end: report with findings and before and after text, close writes corrections back, loop end without correction or after every page, rejected corrections, publish refusals and the published book with a long correction split to the limit, its end record and the per-run report facts (applied and rejected pages, image pages, spreads).
 
 ### test_pdf_sample_duplicates.py (81 LOC)
 
@@ -411,9 +411,9 @@ Synthetic or captured inputs (JSON items, HTML fixtures, monkeypatched clients) 
 
 **Purpose:** `stats` over a handwritten conversion log: runs, failures by reason, unfinished, retry recovery, averages, `--since`, per config.
 
-### test_pdf_cli.py (53 LOC)
+### test_pdf_cli.py (98 LOC)
 
-**Purpose:** Argument parsing of the `pdf` subcommands including `extract`, `apply-outline`, `assemble`, `fallback --worker` and repeated `--reject`, rejection of the removed `split`, `resplit` and `merge` and of a malformed `--since` date.
+**Purpose:** Argument parsing of the `pdf` subcommands with repeated `--batch-dir` (paired `--pdf` and `--worker`, `--reject PAGE` or `BATCH_DIR:PAGE`), one output block per batch dir with the exit code of any failure, rejection of the removed `split`, `resplit`, `merge` and `split-spreads` and of a malformed `--since` date.
 
 ### _pdf_fakes.py (86 LOC)
 

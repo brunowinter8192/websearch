@@ -4,15 +4,12 @@ import unicodedata
 
 import pymupdf
 
-from src.pdf.report import WorkflowError
-
 COMMENT_OR_BREAK = re.compile(r"<br>|<!--.*?-->", re.DOTALL)
 INLINE_TAG = re.compile(r"</?[a-zA-Z][^<>]*>")
 TOKEN_SEPARATOR = re.compile(r"[\s|]+")
 HYPHENATED_WORD = re.compile(r"[^\W\d_]-$")
 WORD_WITH_NOTE_MARK = re.compile(r"([^\W\d_]+)(\d+)")
 CONSUMED = "\x00"
-MISSING_SAMPLE = 12
 MODIFIER_LETTER = "Lm"
 TINY_TEXT_PT = 3.0
 TEXT_REGION_KEYS = ("tables", "figures")
@@ -20,20 +17,20 @@ FORMULA_REGION_KEY = "formulas"
 
 
 # FUNCTIONS
-def require_coverage(document: pymupdf.Document, pages: list[dict]) -> dict[str, list[str]]:
+def page_coverage(document: pymupdf.Document, pages: list[dict]) -> tuple[dict[tuple[str, str], list[str]], dict[int, list[str]]]:
     dropped_texts = {normalized(text) for page in pages for _, text in page["dropped"]}
-    region_missing: dict[str, list[str]] = {}
+    region_missing: dict[tuple[str, str], list[str]] = {}
+    uncovered: dict[int, list[str]] = {}
     for page in pages:
         if page["ocr"]:
             continue
-        missing = missing_words(document[page["number"] - 1], page, dropped_texts, region_missing)
+        page_regions: dict[tuple[str, str], list[str]] = {}
+        missing = missing_words(document[page["number"] - 1], page, dropped_texts, page_regions)
         if missing:
-            raise WorkflowError(
-                "text_not_covered",
-                f"page {page['number']}: {len(missing)} words of the PDF text layer are missing from the extracted page, "
-                f"for example: {' '.join(missing[:MISSING_SAMPLE])}",
-            )
-    return region_missing
+            uncovered[page["number"]] = missing
+        else:
+            region_missing.update(page_regions)
+    return region_missing, uncovered
 
 
 def normalized(text: str) -> str:
@@ -41,7 +38,7 @@ def normalized(text: str) -> str:
     return "".join(char for char in folded if char.isalnum() and unicodedata.category(char) != MODIFIER_LETTER)
 
 
-def missing_words(source: pymupdf.Page, page: dict, dropped_texts: set[str], region_missing: dict[str, list[str]]) -> list[str]:
+def missing_words(source: pymupdf.Page, page: dict, dropped_texts: set[str], region_missing: dict[tuple[str, str], list[str]]) -> list[str]:
     body, missing = [], []
     for word, center in layer_words(source, page, dropped_texts):
         kind, region = region_at(page, center)
@@ -50,7 +47,7 @@ def missing_words(source: pymupdf.Page, page: dict, dropped_texts: set[str], reg
         elif region_covers(kind, "".join(tokens_of([region["current"]])), word):
             continue
         elif kind in TEXT_REGION_KEYS:
-            listed = region_missing.setdefault(region["id"], [])
+            listed = region_missing.setdefault((kind, region["id"]), [])
             if word not in listed:
                 listed.append(word)
         else:

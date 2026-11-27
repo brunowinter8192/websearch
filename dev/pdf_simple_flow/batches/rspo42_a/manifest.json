@@ -1,0 +1,108 @@
+{
+  "run_id": "ef25fe5ae0a2",
+  "ts_start": "2026-11-27T18:02:26.631Z",
+  "pdf": "/private/tmp/rspo42_parts/rspo42_a.pdf",
+  "pdf_sha256": "17ef70eb81696631684330f959783ec639dadf8445d9b1d58e4103b7ed4aa7bd",
+  "stem": "rspo42_a",
+  "pages": 11,
+  "worker_model": "claude-haiku-5-5[1m]",
+  "tables": [
+    "p3_0",
+    "p5_0",
+    "p6_0",
+    "p7_0",
+    "p11_0"
+  ],
+  "figures": [
+    "p8_0",
+    "p10_0",
+    "p10_1"
+  ],
+  "formulas": [],
+  "headings": [
+    "h3_0",
+    "h4_0",
+    "h5_0",
+    "h8_0",
+    "h8_1",
+    "h9_0",
+    "h9_1",
+    "h9_2",
+    "h9_3",
+    "h11_0",
+    "h11_1"
+  ],
+  "running": [
+    "**1**"
+  ],
+  "workers": [
+    {
+      "name": "tables",
+      "prompt": "prompt_tables.md",
+      "outputs": [
+        "tables/p3_0_fixed.md",
+        "tables/p5_0_fixed.md",
+        "tables/p6_0_fixed.md",
+        "tables/p7_0_fixed.md",
+        "tables/p11_0_fixed.md"
+      ]
+    },
+    {
+      "name": "figures",
+      "prompt": "prompt_figures.md",
+      "outputs": [
+        "figures/p8_0_fixed.md",
+        "figures/p10_0_fixed.md",
+        "figures/p10_1_fixed.md"
+      ]
+    },
+    {
+      "name": "outline",
+      "prompt": "prompt_outline.md",
+      "outputs": [
+        "headings_fixed.json"
+      ]
+    },
+    {
+      "name": "pages-1-5",
+      "prompt": "prompt_pages_1-5.md",
+      "pages": [
+        1,
+        5
+      ],
+      "outputs": [
+        "pages/p1_fixed.md",
+        "pages/p2_fixed.md",
+        "pages/p3_fixed.md",
+        "pages/p4_fixed.md",
+        "pages/p5_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-6-10",
+      "prompt": "prompt_pages_6-10.md",
+      "pages": [
+        6,
+        10
+      ],
+      "outputs": [
+        "pages/p6_fixed.md",
+        "pages/p7_fixed.md",
+        "pages/p8_fixed.md",
+        "pages/p9_fixed.md",
+        "pages/p10_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-11-11",
+      "prompt": "prompt_pages_11-11.md",
+      "pages": [
+        11,
+        11
+      ],
+      "outputs": [
+        "pages/p11_fixed.md"
+      ]
+    }
+  ]
+}

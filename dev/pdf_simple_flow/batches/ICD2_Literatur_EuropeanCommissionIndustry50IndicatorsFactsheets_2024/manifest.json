@@ -1,0 +1,119 @@
+{
+  "run_id": "05cdaa61b1ab",
+  "ts_start": "2026-11-25T12:18:01.508Z",
+  "pdf": "/Users/brunowinter2000/Documents/ai/Meta/ClaudeCode/cli/rag-cli/data/pdf/wise2627/ICD2_Literatur_EuropeanCommissionIndustry50IndicatorsFactsheets_2024.pdf",
+  "pdf_sha256": "e6343a4783c08cea8c4d9103558a68188c9929ad97f7de6bacb45d133d20ce9a",
+  "stem": "ICD2_Literatur_EuropeanCommissionIndustry50IndicatorsFactsheets_2024",
+  "pages": 7,
+  "worker_model": "claude-haiku-5-5[1m]",
+  "tables": [
+    "p3_0",
+    "p4_0",
+    "p5_0",
+    "p6_0"
+  ],
+  "figures": [
+    "p1_0",
+    "p4_0",
+    "p4_1",
+    "p4_2",
+    "p4_3",
+    "p4_4",
+    "p4_5",
+    "p5_0",
+    "p5_1",
+    "p5_2",
+    "p5_3",
+    "p6_0",
+    "p6_1",
+    "p6_2",
+    "p6_3",
+    "p6_4"
+  ],
+  "formulas": [],
+  "headings": [
+    "h1_0",
+    "h1_1",
+    "h1_2",
+    "h1_3",
+    "h2_0",
+    "h2_1",
+    "h2_2",
+    "h3_0",
+    "h4_0",
+    "h5_0",
+    "h7_0"
+  ],
+  "running": [
+    "PPMi IDEA",
+    "thinking ahead"
+  ],
+  "workers": [
+    {
+      "name": "tables",
+      "prompt": "prompt_tables.md",
+      "outputs": [
+        "tables/p3_0_fixed.md",
+        "tables/p4_0_fixed.md",
+        "tables/p5_0_fixed.md",
+        "tables/p6_0_fixed.md"
+      ]
+    },
+    {
+      "name": "figures",
+      "prompt": "prompt_figures.md",
+      "outputs": [
+        "figures/p1_0_fixed.md",
+        "figures/p4_0_fixed.md",
+        "figures/p4_1_fixed.md",
+        "figures/p4_2_fixed.md",
+        "figures/p4_3_fixed.md",
+        "figures/p4_4_fixed.md",
+        "figures/p4_5_fixed.md",
+        "figures/p5_0_fixed.md",
+        "figures/p5_1_fixed.md",
+        "figures/p5_2_fixed.md",
+        "figures/p5_3_fixed.md",
+        "figures/p6_0_fixed.md",
+        "figures/p6_1_fixed.md",
+        "figures/p6_2_fixed.md",
+        "figures/p6_3_fixed.md",
+        "figures/p6_4_fixed.md"
+      ]
+    },
+    {
+      "name": "outline",
+      "prompt": "prompt_outline.md",
+      "outputs": [
+        "headings_fixed.json"
+      ]
+    },
+    {
+      "name": "pages-1-5",
+      "prompt": "prompt_pages_1-5.md",
+      "pages": [
+        1,
+        5
+      ],
+      "outputs": [
+        "pages/p1_fixed.md",
+        "pages/p2_fixed.md",
+        "pages/p3_fixed.md",
+        "pages/p4_fixed.md",
+        "pages/p5_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-6-7",
+      "prompt": "prompt_pages_6-7.md",
+      "pages": [
+        6,
+        7
+      ],
+      "outputs": [
+        "pages/p6_fixed.md",
+        "pages/p7_fixed.md"
+      ]
+    }
+  ]
+}
