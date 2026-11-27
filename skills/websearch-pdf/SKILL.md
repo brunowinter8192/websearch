@@ -22,12 +22,25 @@ description:
 - Nach Step 0 läuft der Skill ohne Rückfrage an den User bis zum Report in Step 8 durch.
 - Scheitert ein PDF, notierst du es für den Report und machst mit den übrigen PDFs weiter.
 
+**Alle PDFs laufen gleichzeitig, kein PDF wartet auf ein anderes.**
+- Der nächste Step eines PDFs startet, sobald seine eigene Voraussetzung erfüllt ist.
+    - Die Seiten-Worker eines PDFs starten nach seinem `apply-outline`, auch wenn seine Worker `tables` und `figures` noch laufen.
+    - Die Stichprobe eines PDFs startet nach seinem `assemble`, auch wenn andere PDFs noch in Step 3 stehen.
+- Denselben Schritt rufst du für alle PDFs, die so weit sind, in einem einzigen Bash-Aufruf auf, jede Ausgabe in ihre eigene Datei.
+- Die Teile eines geteilten PDFs zählen hier wie eigene PDFs.
+
 **Jeder Aufruf von WORKFLOW schreibt seine Ausgabe in eine Datei, lies sie danach vollständig.**
 - Ein Aufruf, der scheitert, endet mit `FAILED` und nennt den Grund.
 
 **Nach jedem `spawn` und jedem `send` folgt `worker-cli wait`.**
 
 **Es laufen nie mehr als 20 Worker gleichzeitig, über alle PDFs gezählt.**
+
+**Stehen noch Worker aus, die wegen der Grenze nicht starten konnten, wartest du mit `worker-cli wait --timeout 180`.**
+- `worker-cli wait` ohne Timeout kehrt erst zurück, wenn jeder Worker fertig ist.
+    - Beobachteter Fall: 16 Seiten-Worker waren nach 73 bis 166 Sekunden fertig, ihre Plätze blieben mehrere Minuten leer, bis zwei Tabellen-Worker fertig waren.
+- Nach jedem Timeout rufst du `status` auf, killst jeden Worker, der `complete` ist, und startest die nächsten ausstehenden Worker.
+- Steht kein Worker mehr aus, wartest du ohne Timeout.
 
 **Ein Worker, der idle ist und den `status` als `incomplete` meldet, bekommt seine fehlenden Dateien.**
 - Prüfe zuerst, ob er geblockt wurde, wie in Step 3 beschrieben.
@@ -63,6 +76,8 @@ description:
 | Fehlerklasse | Beobachteter Fall | Reparatur |
 |---|---|---|
 | `heading_marks_changed` | `pages/p<n>_fixed.md` trägt eine Überschrift, die `pages/p<n>_outlined.md` nicht hat. Beobachtet beim Titel eines Inhaltsverzeichnisses. | Die Überschriftenzeichen der Datei werden an `p<n>_outlined.md` angeglichen. Steht der Text der Zeile schon an anderer Stelle der Seite, zum Beispiel in der Tabelle, wird die Zeile entfernt. Sonst bleibt er als normaler Absatz stehen. |
+| `heading_marks_changed` | `pages/p<n>_fixed.md` hat keine Überschriftenzeichen, `pages/p<n>_outlined.md` hat welche. Beobachtet bei einer zweispaltigen Tabelle aus Kriterien und Indikatoren, die der Worker als Pipe-Tabelle geschrieben hat. | Die Seite wird ohne Pipe-Tabelle geschrieben: jede Überschrift aus `p<n>_outlined.md` steht als Überschrift, darunter der Text, der im Seitenbild in derselben Tabellenzeile steht. Kein Wort der Seite geht dabei verloren. |
+| `placeholder_changed` | `pages/p<n>_fixed.md` fehlt eine Zeile `<!-- FIGURE ... -->`, die `pages/p<n>_outlined.md` hat. Beobachtet bei der Auftaktseite eines Kapitels, die nur einen Titel über einem Foto zeigt. | Zeigt das Seitenbild die Abbildung, wird die Zeile an der Stelle aus `p<n>_outlined.md` wieder eingesetzt. |
 | `ambiguous_page_join` | Die letzte Fußnote der Seite endet im Druck ohne Satzzeichen, zum Beispiel auf einem Linktitel. | Endet die Fußnote laut Seitenbild auf dieser Seite, bekommt sie in `pages/p<n>_fixed.md` einen Punkt am Ende. Läuft sie laut Seitenbild auf der nächsten Seite weiter, bleibt sie unverändert. |
 | `region_word_missing` | Der Ausschnitt der Region zeigt mehr als die Tabelle, zum Beispiel eine Quellenzeile oder eine Diagrammbeschriftung darüber. | Die fehlenden Wörter werden so in die `_fixed.md` der Region geschrieben, wie der Ausschnitt sie zeigt, an der Stelle, an der sie im Ausschnitt stehen. |
 
@@ -215,6 +230,7 @@ description:
    - Die Grenze von 20 Workern zählt über alle Teile.
 
 5. Führe für jede gescheiterte Seite die Schritte 1 bis 5 unter "Bildweg" aus, nur für diese Seiten.
+   - Die Worker dieser Seiten starten sofort, sie warten nicht auf die Teile.
    - `pdftoppm` bekommt dafür `-f <n> -l <n>`.
    - Die Stichprobe in Schritt 5 prüft jede dieser Seiten.
    - `pdftoppm` füllt die Seitenzahl im Dateinamen mit Nullen auf, zum Beispiel `p-012.png` bei 163 Seiten. Der Prompt nennt den Dateinamen so, wie er auf der Platte liegt.
@@ -244,6 +260,9 @@ description:
    ```
 
    - Dieser Schritt ersetzt für das PDF Step 6 und den Schritt 6 unter "Bildweg".
+   - Jeder Teil bekommt seine Gliederung getrennt, die Ebenen der Überschriften können deshalb zwischen den Teilen abweichen.
+       - Beobachteter Fall: `Annex 1` steht in einem Teil auf Ebene 3 unter `V. Annexes`, `Annex 2` bis `Annex 6` stehen im nächsten Teil auf Ebene 2.
+       - Gleiche solche Überschriften im zusammengesetzten Dokument mit dem Edit-Tool an das Inhaltsverzeichnis des PDFs an.
 
 8. Kille alle Worker dieses PDFs.
 
@@ -324,6 +343,8 @@ description:
    Additional corrections. They take precedence over "Change nothing else".
    - Reading order: the blocks of a page stand in the order in which the image is read. If the image shows two book pages side by side, all blocks of the left book page come first, then all blocks of the right book page, each from top to bottom. A heading line moves together with the block below it.
    - Tables: rows and columns that the image shows as a table or as a list in columns, and that stand as running text in the Markdown, are written as a Markdown pipe table. A line <!-- TABLE ... --> stays as it is.
+   - Heading lines: a line that starts with # keeps its # marks and stays a line of its own, also where the image shows it inside a table. A table that contains such a line is not written as a pipe table: the text of each table row follows below its heading line.
+   - Placeholders: a line <!-- FIGURE ... --> stays as it is.
    - Blanks: a blank to fill in is written as _____.
    - Running headers, running footers and page numbers of the print are removed.
    - Text that the image shows and the Markdown lacks is added, word for word.
