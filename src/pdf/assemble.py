@@ -5,7 +5,8 @@ from pathlib import Path
 
 from src.config import NEW_PARAGRAPH
 from src.pdf.batch_files import (
-    BARE_PAGE_NUMBER, KIND_FIGURE, KIND_TABLE, PLACEHOLDER, fixed_page_md, outlined_md, placeholders, region_fixed, region_missing,
+    BARE_PAGE_NUMBER, KIND_FIGURE, KIND_TABLE, PLACEHOLDER, fixed_page_md, outlined_md, page_layer, placeholders, region_fixed,
+    region_missing,
 )
 from src.pdf.conversion_log import append_record, build_end_record, log_failure
 from src.pdf.coverage import normalized, tokens_of
@@ -45,6 +46,9 @@ SENTENCE_END_CHARS = ".!?:"
 QUOTE_PAIRS = (("‘‘", "“"), ("’’", "”"))
 TARGET_BODY = "body"
 TARGET_FOOTNOTE = "footnote"
+AMBIGUOUS_JOIN = "ambiguous_page_join"
+NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+MIN_CHECKED_WORD = 2
 
 
 # ORCHESTRATOR
@@ -73,9 +77,13 @@ def assemble_book(manifest: dict, batch_dir: Path) -> Report:
     unfinished = [entry for entry in worker_states(batch_dir, manifest) if entry[1] != STATE_COMPLETE]
     if unfinished:
         return report_unfinished(manifest, unfinished)
-    require_region_words(batch_dir, manifest)
+    failures = region_word_failures(batch_dir, manifest) + page_failures(batch_dir, manifest)
+    if failures:
+        return report_failures(manifest, failures)
     pages = load_pages(batch_dir, manifest["pages"])
-    joins = join_pages(pages, {normalized(span) for span in manifest.get("running", [])})
+    joins, ambiguous = join_pages(pages, {normalized(span) for span in manifest.get("running", [])})
+    if ambiguous:
+        return report_failures(manifest, ambiguous)
     target = book_path(batch_dir, manifest)
     target.write_text(render_book(batch_dir, pages), encoding="utf-8")
     return Report(format_summary(manifest, target, joins), True)
@@ -90,7 +98,8 @@ def report_unfinished(manifest: dict, unfinished: list[tuple[dict, str, list[str
     return Report("\n".join(lines + format_unfinished(unfinished)), False)
 
 
-def require_region_words(batch_dir: Path, manifest: dict) -> None:
+def region_word_failures(batch_dir: Path, manifest: dict) -> list[tuple[str, str]]:
+    failures = []
     for kind, key in ((KIND_TABLE, "tables"), (KIND_FIGURE, "figures")):
         for region_id in manifest[key]:
             listed = batch_dir / region_missing(kind, region_id)
@@ -99,45 +108,90 @@ def require_region_words(batch_dir: Path, manifest: dict) -> None:
             fixed = "".join(tokens_of([(batch_dir / region_fixed(kind, region_id)).read_text(encoding="utf-8")]))
             absent = [word for word in listed.read_text(encoding="utf-8").split() if normalized(word) not in fixed]
             if absent:
-                raise WorkflowError(
+                failures.append((
                     "region_word_missing",
                     f"{region_fixed(kind, region_id)} lacks words printed in the region and listed in "
                     f"{region_missing(kind, region_id)}: {' '.join(absent)}",
-                )
+                ))
+    return failures
+
+
+def page_failures(batch_dir: Path, manifest: dict) -> list[tuple[str, str]]:
+    numbers = range(1, manifest["pages"] + 1)
+    unapplied = [number for number in numbers if not (batch_dir / outlined_md(number)).is_file()]
+    if unapplied:
+        pages = " ".join(str(number) for number in unapplied)
+        return [("outline_not_applied", f"pages {pages} have no outlined page file, run pdf apply-outline first")]
+    image_pages = {entry["page"]: entry for entry in manifest.get("image_pages", [])}
+    failures = []
+    for number in numbers:
+        outlined = (batch_dir / outlined_md(number)).read_text(encoding="utf-8")
+        fixed = (batch_dir / fixed_page_md(number)).read_text(encoding="utf-8")
+        failures += [failure for failure in (placeholder_failure(number, outlined, fixed), heading_marks_failure(number, outlined, fixed)) if failure]
+        if number in image_pages:
+            layer = (batch_dir / page_layer(number)).read_text(encoding="utf-8")
+            failures += [failure for failure in [image_text_failure(number, layer, fixed, image_pages[number]["running"])] if failure]
+    return failures
+
+
+def placeholder_failure(number: int, outlined: str, fixed: str) -> tuple[str, str] | None:
+    expected, found = Counter(placeholders(outlined)), Counter(placeholders(fixed))
+    if expected == found:
+        return None
+    lost = " ".join(f"{kind} {name}" for kind, name in (expected - found))
+    added = " ".join(f"{kind} {name}" for kind, name in (found - expected))
+    return "placeholder_changed", f"page {number}: {fixed_page_md(number)} lost placeholders [{lost}] and has extra placeholders [{added}]"
+
+
+def heading_marks_failure(number: int, outlined: str, fixed: str) -> tuple[str, str] | None:
+    expected, found = HEADING_LINE_MARKS.findall(outlined), HEADING_LINE_MARKS.findall(fixed)
+    if sorted(expected) == sorted(found):
+        return None
+    message = (
+        f"page {number}: {fixed_page_md(number)} has heading marks {found}, {outlined_md(number)} has {expected}; "
+        f"heading lines of {outlined_md(number)}: {heading_lines(outlined)}; heading lines of {fixed_page_md(number)}: {heading_lines(fixed)}"
+    )
+    if any(pipe_table(paragraph) for paragraph in paragraphs_of(fixed)):
+        message += f"; {fixed_page_md(number)} holds a pipe table"
+    return "heading_marks_changed", message
+
+
+def heading_lines(text: str) -> list[str]:
+    return [line.strip() for line in text.split("\n") if line.startswith("#")]
+
+
+def image_text_failure(number: int, layer: str, fixed: str, running: list[str]) -> tuple[str, str] | None:
+    ignored = set(tokens_of(running))
+    words = [word for word in layer.split() if normalized(word) not in ignored]
+    invented = sorted(numbers_in(fixed) - numbers_in(" ".join(words)))
+    lost_numbers = sorted(numbers_in(" ".join(words)) - numbers_in(fixed))
+    flat = normalized(fixed)
+    lost_words = sorted({
+        word for word in words if len(normalized(word)) > MIN_CHECKED_WORD and not normalized(word).isdigit() and normalized(word) not in flat
+    })
+    if not (invented or lost_numbers or lost_words):
+        return None
+    return "image_text_mismatch", (
+        f"page {number}: {fixed_page_md(number)} against {page_layer(number)}: numbers not in the text layer {invented}, "
+        f"numbers missing {lost_numbers}, words missing {lost_words}"
+    )
+
+
+def numbers_in(text: str) -> set[str]:
+    return set(NUMBER.findall(text))
+
+
+def report_failures(manifest: dict, failures: list[tuple[str, str]]) -> Report:
+    append_record(build_end_record(
+        manifest["run_id"], manifest["ts_start"], "failed", failures[0][0],
+        failures=[{"class": failure_class, "message": message} for failure_class, message in failures],
+    ))
+    lines = [f"assemble FAILED ({failures[0][0]}): {len(failures)} problems, nothing written"]
+    return Report("\n".join(lines + [f"  {failure_class}: {message}" for failure_class, message in failures]), False)
 
 
 def load_pages(batch_dir: Path, pages: int) -> list[list[str]]:
-    loaded = []
-    for number in range(1, pages + 1):
-        outlined = batch_dir / outlined_md(number)
-        if not outlined.is_file():
-            raise WorkflowError("outline_not_applied", f"{outlined} does not exist, run pdf apply-outline first")
-        fixed = (batch_dir / fixed_page_md(number)).read_text(encoding="utf-8")
-        outlined_text = outlined.read_text(encoding="utf-8")
-        require_placeholders_kept(number, outlined_text, fixed)
-        require_heading_marks_kept(number, outlined_text, fixed)
-        loaded.append(paragraphs_of(fixed))
-    return loaded
-
-
-def require_placeholders_kept(number: int, outlined: str, fixed: str) -> None:
-    expected, found = Counter(placeholders(outlined)), Counter(placeholders(fixed))
-    if expected != found:
-        lost = " ".join(f"{kind} {name}" for kind, name in (expected - found))
-        added = " ".join(f"{kind} {name}" for kind, name in (found - expected))
-        raise WorkflowError(
-            "placeholder_changed",
-            f"page {number}: {fixed_page_md(number)} lost placeholders [{lost}] and has extra placeholders [{added}]",
-        )
-
-
-def require_heading_marks_kept(number: int, outlined: str, fixed: str) -> None:
-    expected, found = HEADING_LINE_MARKS.findall(outlined), HEADING_LINE_MARKS.findall(fixed)
-    if sorted(expected) != sorted(found):
-        raise WorkflowError(
-            "heading_marks_changed",
-            f"page {number}: {fixed_page_md(number)} has heading marks {found}, {outlined_md(number)} has {expected}",
-        )
+    return [paragraphs_of((batch_dir / fixed_page_md(number)).read_text(encoding="utf-8")) for number in range(1, pages + 1)]
 
 
 def paragraphs_of(text: str) -> list[str]:
@@ -145,19 +199,29 @@ def paragraphs_of(text: str) -> list[str]:
     return [cleaned for cleaned in ("\n".join(line.rstrip() for line in block.strip("\n").split("\n")) for block in blocks) if cleaned]
 
 
-def join_pages(pages: list[list[str]], running: set[str]) -> list[tuple[int, int, str]]:
-    joins = []
+def join_pages(pages: list[list[str]], running: set[str]) -> tuple[list[tuple[int, int, str]], list[tuple[str, str]]]:
+    joins, ambiguous = [], []
     for index in range(len(pages)):
-        while True:
-            targets = open_targets(pages[index], running if index == 0 else set())
-            found = first_continuation(pages, index + 1, targets)
-            if found is None or list_item_ends(pages, index, targets[0], found):
-                break
-            planned = planned_joins(pages, index + 1, targets, found)
-            for (kind, position), (page_index, paragraph_index) in reversed(planned):
-                pages[index][position] = joined(pages[index][position], pages[page_index].pop(paragraph_index))
-            joins += [(index + 1, page_index + 1, kind) for (kind, _), (page_index, _) in planned]
-    return joins
+        try:
+            joins += joins_of_page(pages, index, running if index == 0 else set())
+        except WorkflowError as error:
+            if error.failure_class != AMBIGUOUS_JOIN:
+                raise
+            ambiguous.append((AMBIGUOUS_JOIN, str(error)))
+    return joins, ambiguous
+
+
+def joins_of_page(pages: list[list[str]], index: int, running: set[str]) -> list[tuple[int, int, str]]:
+    joins = []
+    while True:
+        targets = open_targets(pages[index], running)
+        found = first_continuation(pages, index + 1, targets)
+        if found is None or list_item_ends(pages, index, targets[0], found):
+            return joins
+        planned = planned_joins(pages, index + 1, targets, found)
+        for (kind, position), (page_index, paragraph_index) in reversed(planned):
+            pages[index][position] = joined(pages[index][position], pages[page_index].pop(paragraph_index))
+        joins += [(index + 1, page_index + 1, kind) for (kind, _), (page_index, _) in planned]
 
 
 def open_targets(paragraphs: list[str], running: set[str]) -> list[tuple[str, int]]:
@@ -230,7 +294,7 @@ def footnote_candidate(number: int, paragraphs: list[str], after: int, alone: bo
         return None
     if not footnote_text(paragraphs, candidate):
         raise WorkflowError(
-            "ambiguous_page_join", f"page {number}: its last footnote runs on, but page {number + 1} has no text before its first footnote",
+            AMBIGUOUS_JOIN, f"page {number}: its last footnote runs on, but page {number + 1} has no text before its first footnote",
         )
     return candidate if runs_on(paragraphs[candidate]) or not alone else None
 

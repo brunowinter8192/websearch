@@ -1,4 +1,5 @@
 # INFRASTRUCTURE
+import json
 import re
 
 import pytest
@@ -157,7 +158,10 @@ def test_a_page_worker_that_dropped_a_table_placeholder_fails_assemble(tmp_path,
     (batch_dir / "pages" / "p1_fixed.md").write_text("Table 1.\n")
     report = assemble_workflow(str(batch_dir))
     assert not report.ok
-    assert "assemble FAILED (placeholder_changed): page 1" in report.text and "TABLE p1_0" in report.text
+    assert report.text.splitlines() == [
+        "assemble FAILED (placeholder_changed): 1 problems, nothing written",
+        "  placeholder_changed: page 1: pages/p1_fixed.md lost placeholders [TABLE p1_0] and has extra placeholders []",
+    ]
     assert read_log(conversion_log)[-1]["failure_class"] == "placeholder_changed"
 
 
@@ -194,9 +198,10 @@ def test_a_heading_line_with_corrected_characters_passes_and_a_changed_number_of
     (batch_dir / "pages" / "p1_fixed.md").write_text("# 1. Introduction\n\nText.\n\n### Global Banks Regulators?\n")
     report = assemble_workflow(str(batch_dir))
     assert not report.ok
-    assert report.text == (
-        "assemble FAILED (heading_marks_changed): page 1: pages/p1_fixed.md has heading marks ['#', '###'], "
-        "pages/p1_outlined.md has ['##', '###']"
+    assert report.text.splitlines()[1] == (
+        "  heading_marks_changed: page 1: pages/p1_fixed.md has heading marks ['#', '###'], pages/p1_outlined.md has ['##', '###']; "
+        "heading lines of pages/p1_outlined.md: ['## **1. Introduction**', '### Global Banks 542..575 Regulators?lapo_348']; "
+        "heading lines of pages/p1_fixed.md: ['# 1. Introduction', '### Global Banks Regulators?']"
     )
     assert read_log(conversion_log)[-1]["failure_class"] == "heading_marks_changed"
 
@@ -227,7 +232,7 @@ def test_an_open_footnote_whose_place_on_the_next_page_holds_no_text_still_fails
         "costs or avoid conflicts.\n\n<!-- TABLE p2_0 -->\n\n[^2]: Source.\n",
     ], tables=("p2_0",))
     report = assemble_workflow(str(batch_dir))
-    assert report.text == "assemble FAILED (ambiguous_page_join): page 1: its last footnote runs on, but page 2 has no text before its first footnote"
+    assert report.text.splitlines()[1] == "  ambiguous_page_join: page 1: its last footnote runs on, but page 2 has no text before its first footnote"
 
 
 def test_a_reference_list_item_is_not_continued_by_the_next_item_but_a_footnote_is_continued_by_a_dash_line(tmp_path):
@@ -377,9 +382,8 @@ def test_a_word_listed_as_missing_for_a_table_must_appear_in_its_fixed_table(tmp
     (batch_dir / "tables" / "p1_0_missing.txt").write_text("during\ndroughts\n")
     (batch_dir / "tables" / "p1_0_fixed.md").write_text("|a|b|\n|---|---|\n|in neighboring areas during|2|\n")
     report = assemble_workflow(str(batch_dir))
-    assert report.text == (
-        "assemble FAILED (region_word_missing): tables/p1_0_fixed.md lacks words printed in the region and listed in "
-        "tables/p1_0_missing.txt: droughts"
+    assert report.text.splitlines()[1] == (
+        "  region_word_missing: tables/p1_0_fixed.md lacks words printed in the region and listed in tables/p1_0_missing.txt: droughts"
     )
     assert read_log(conversion_log)[-1]["failure_class"] == "region_word_missing"
     (batch_dir / "tables" / "p1_0_fixed.md").write_text("|a|b|\n|---|---|\n|in neighboring areas<br>during droughts|2|\n")
@@ -631,8 +635,8 @@ def test_lowercase_text_directly_after_a_figure_continues_the_page_before(tmp_pa
 
 
 def test_heading_lines_moved_into_another_order_by_a_page_worker_pass_the_mark_check():
-    from src.pdf.assemble import require_heading_marks_kept
-    require_heading_marks_kept(1, "#### A\n\ntext\n\n### B\n", "### B\n\ntext\n\n#### A\n")
+    from src.pdf.assemble import heading_marks_failure
+    assert heading_marks_failure(1, "#### A\n\ntext\n\n### B\n", "### B\n\ntext\n\n#### A\n") is None
 
 
 RSPO_TABLE_END = "| 6.2.6 | Deductions are paid into the fund or account named in the payment. |"
@@ -701,3 +705,51 @@ def test_an_open_list_item_is_not_continued_by_an_uppercase_paragraph_or_another
 def test_a_link_at_the_end_and_a_note_mark_in_parentheses_close_a_paragraph(tmp_path, page_end, next_start):
     batch_dir = batch(tmp_path, [page_end + "\n", next_start + "\n"])
     assert joins_of(batch_dir) == "page joins: 0: none"
+
+
+def test_one_call_reports_every_failing_page_and_file(tmp_path, conversion_log):
+    criteria = "#### 4.4 No new plantings are established on local peoples’ land\n\nIndicator 4.4.1 text.\n"
+    batch_dir = batch(tmp_path, ["Text one.\n\n<!-- FIGURE p1_0 -->\n", criteria, criteria, "Table 1.\n\n<!-- TABLE p4_0 -->\n"],
+                      figures=("p1_0",), tables=("p4_0",))
+    (batch_dir / "pages" / "p1_fixed.md").write_text("Text one.\n")
+    for number in (2, 3):
+        (batch_dir / "pages" / f"p{number}_fixed.md").write_text("| Criteria | Indicator |\n|---|---|\n| 4.4 No new plantings | 4.4.1 text. |\n")
+    (batch_dir / "tables" / "p4_0_missing.txt").write_text("droughts\n")
+    report = assemble_workflow(str(batch_dir))
+    lines = report.text.splitlines()
+    assert lines[0] == "assemble FAILED (region_word_missing): 4 problems, nothing written"
+    assert [line.split(":")[0].strip() for line in lines[1:]] == [
+        "region_word_missing", "placeholder_changed", "heading_marks_changed", "heading_marks_changed",
+    ]
+    assert lines[3].endswith("heading lines of pages/p2_fixed.md: []; pages/p2_fixed.md holds a pipe table")
+    end = read_log(conversion_log)[-1]
+    assert end["failure_class"] == "region_word_missing" and len(end["failures"]) == 4
+    assert not (batch_dir / "Book.md").exists()
+
+
+def image_batch(tmp_path, fixed):
+    batch_dir = batch(tmp_path, ["## 2.1.1 Structure\n"])
+    manifest = json.loads((batch_dir / "manifest.json").read_text())
+    manifest["image_pages"] = [{"page": 1, "class": "table_column_unclear", "reason": "page 1", "running": ["**12**"]}]
+    (batch_dir / "manifest.json").write_text(json.dumps(manifest))
+    (batch_dir / "pages" / "p1_layer.txt").write_text(
+        "2.1.1 Structure                    Presentation Format\n\nSection   Title          Applicability\n"
+        "I         Introduction   Informative\nAnnex 6   Supplementary and derivative documents   Normative/Informative\n\n12\n"
+    )
+    (batch_dir / "pages" / "p1_fixed.md").write_text(fixed)
+    return batch_dir
+
+
+def test_an_image_page_is_checked_against_its_text_layer_without_the_printed_page_number(tmp_path, conversion_log):
+    complete = (
+        "## 2.1.1 Structure\n\n## Presentation Format\n\n| Section | Title | Applicability |\n| --- | --- | --- |\n"
+        "| I | Introduction | Informative |\n| Annex 6 | Supplementary and derivative documents | Normative/Informative |\n"
+    )
+    batch_dir = image_batch(tmp_path, complete.replace("## Presentation Format", "Presentation Format"))
+    assert assemble_workflow(str(batch_dir)).ok
+    batch_dir = image_batch(tmp_path / "lost", complete.replace("## Presentation Format", "Presentation Format").replace("Annex 6", "Annex 7"))
+    report = assemble_workflow(str(batch_dir))
+    assert report.text.splitlines()[1] == (
+        "  image_text_mismatch: page 1: pages/p1_fixed.md against pages/p1_layer.txt: numbers not in the text layer ['7'], "
+        "numbers missing ['6'], words missing []"
+    )
