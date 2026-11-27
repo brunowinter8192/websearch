@@ -633,3 +633,71 @@ def test_lowercase_text_directly_after_a_figure_continues_the_page_before(tmp_pa
 def test_heading_lines_moved_into_another_order_by_a_page_worker_pass_the_mark_check():
     from src.pdf.assemble import require_heading_marks_kept
     require_heading_marks_kept(1, "#### A\n\ntext\n\n### B\n", "### B\n\ntext\n\n#### A\n")
+
+
+RSPO_TABLE_END = "| 6.2.6 | Deductions are paid into the fund or account named in the payment. |"
+RSPO_TABLE_START = "| Principle | Criterion | Indicator | Guidance |\n| --- | --- | --- | --- |\n| 7 | 7.7 | 7.7.1 (C) | Damaging |"
+
+
+def test_a_pipe_table_is_no_join_target_and_no_continuation_even_across_table_pages(tmp_path, conversion_log):
+    batch_dir = batch(tmp_path, [
+        f"Indicators of criterion 6.2.\n\n{RSPO_TABLE_END}\n",
+        "<!-- TABLE p2_0 -->\n",
+        f"{RSPO_TABLE_START}\n\n**Procedural Note on Metrics Template:** In P&C 2024, the indicator requiring UoCs changed.\n",
+        "Before the introduction of RaCP in November 2015, other documents may apply as evidence, e.g., HCV assessments\n",
+        f"{RSPO_TABLE_START}\n",
+    ], tables=("p2_0",))
+    assert joins_of(batch_dir) == "page joins: 0: none"
+
+
+def test_a_bold_only_line_is_no_continuation(tmp_path, conversion_log):
+    batch_dir = batch(tmp_path, [
+        "R&I PAPER SERIES POLICY BRIEF\n",
+        "**Industry 5.0**\n\nEuropean Commission Directorate-General for Research and Innovation.\n",
+        "standards, operations and certification, improving prosperity for all\n",
+        "**Criteria**\n\n**Indicator**\n",
+        "**Examples of HRDD Tools/Methodologies**[^*]\n",
+        "**Examples of HRDD Tools/Methodologies**[^*]\n\n[^*]: Source.\n",
+    ])
+    assert joins_of(batch_dir) == "page joins: 0: none"
+
+
+def test_an_open_list_item_takes_a_lowercase_continuation_or_the_rest_of_its_running_sentence(tmp_path, conversion_log):
+    batch_dir = batch(tmp_path, [
+        "- Local markets: we then determined whether the point was certified\n",
+        "in year $t$ by comparing the dates.\n",
+        "- Build a **Transformative Innovation Policy Agenda for Industry 5.0**, taking into account the actions identified in the "
+        "three Industrial Technology Roadmaps[^20], and focus especially on the transformative elements. The\n\n"
+        "[^20]: <u>ERA industrial technology roadmaps - European Commission (europa.eu)</u>\n",
+        "Agenda would focus on the portfolio of actions that the European Commission could further take.\n",
+    ])
+    assert joins_of(batch_dir) == "page joins: 2: 1->2(body) 3->4(body)"
+    first, _, third, _ = book_pages(batch_dir)
+    assert first == "- Local markets: we then determined whether the point was certified in year $t$ by comparing the dates."
+    assert third.startswith("- Build a **Transformative") and "elements. The Agenda would focus" in third
+
+
+@pytest.mark.parametrize("page_end, next_start", [
+    ("- E) Associated oil palm products of such operations, including palm kernels, by-products, and waste products",
+     "The 2024 RSPO P&C applies to RSPO members involved in activities covered by the above scope."),
+    ("8. Ivanov, D. The Industry 5.0 framework. _Int. J. Prod. Res._ **2022** . [CrossRef]",
+     "9. Liberati, A.; Altman, D.G. The PRISMA Statement. _PLoS Med._ **2009** , _6_ , e1000100. [CrossRef] [PubMed]"),
+    ("65. Battini, D. Towards industry 5.0. _Int. J. Prod. Econ._ **2022** , _250_ , 108619. [CrossRef]",
+     "**Disclaimer/Publisher’s Note:** The statements, opinions and data contained in all publications are solely those."),
+    ("9. Effective communication skills with humans, IT, and AI systems through different platforms and technologies",
+     "C) Common vision/purpose that motivates employees (purpose-driven company/organisation)"),
+])
+def test_an_open_list_item_is_not_continued_by_an_uppercase_paragraph_or_another_item(tmp_path, page_end, next_start):
+    batch_dir = batch(tmp_path, [page_end + "\n", next_start + "\n"])
+    assert joins_of(batch_dir) == "page joins: 0: none"
+
+
+@pytest.mark.parametrize("page_end, next_start", [
+    ("More information: OPEN!NEXT – Transforming Collaborative Product Creation <u>(opennext.eu)</u>",
+     "Continuing to support the growth of start-ups and companies is also key."),
+    ("They include tailoring learning to every learner’s different style of participation, among others. ([^18])",
+     "Aside from needed deep changes in the educational curricula, CoP 5.0 discussions highlighted the key drivers."),
+])
+def test_a_link_at_the_end_and_a_note_mark_in_parentheses_close_a_paragraph(tmp_path, page_end, next_start):
+    batch_dir = batch(tmp_path, [page_end + "\n", next_start + "\n"])
+    assert joins_of(batch_dir) == "page joins: 0: none"

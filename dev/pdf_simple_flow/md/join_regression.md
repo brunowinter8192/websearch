@@ -6,40 +6,19 @@ Judgements come from the page images and are kept in `join_regression_judgements
 
 | Batch | Joins old | Joins new | Removed | Added |
 |---|---|---|---|---|
-| ICD2_Literatur_AlvesLimaGasparIndustry50HumanCentredApproach_2023 | 25 | 25 | 0 | 0 |
-| ICD2_Literatur_BrequeDeNulPetridisIndustry50HumanCentricResilient_2021 | 19 | 19 | 0 | 0 |
-| ICD2_Literatur_EuropeanCommissionCop50FinalReport_2024 | 33 | 33 | 0 | 0 |
+| ICD2_Literatur_AlvesLimaGasparIndustry50HumanCentredApproach_2023 | 25 | 5 | 20 | 0 |
+| ICD2_Literatur_BrequeDeNulPetridisIndustry50HumanCentricResilient_2021 | 19 | 14 | 5 | 0 |
+| ICD2_Literatur_EuropeanCommissionCop50FinalReport_2024 | 33 | 9 | 24 | 0 |
 | ICD2_Literatur_EuropeanCommissionIndustry50IndicatorsFactsheets_2024 | 0 | 0 | 0 | 0 |
 | LUEAG_Skript_HenningVorlesungAufsichtsratIVHV_2026 | 0 | 0 | 0 | 0 |
 | rspo42_a | 0 | 0 | 0 | 0 |
-| rspo42_b | 15 | 15 | 0 | 0 |
-| rspo42_c | 4 | 4 | 0 | 0 |
+| rspo42_b | 15 | 0 | 15 | 0 |
+| rspo42_c | 4 | 0 | 4 | 0 |
 
 ## ICD2_Literatur_AlvesLimaGasparIndustry50HumanCentredApproach_2023
 
-### Removed by the new code: 0
+### Removed by the new code: 20
 
-
-### Added by the new code: 0
-
-
-### Unchanged: 25
-
-- `1->2(body)`
-  - head: `...ls, i.e., in addition to job creation and resilient development, industrial sustainability`
-  - tail: `needs to be ensured by respecting the limits of our planet and the well-being of industria...`
-- `2->3(body)`
-  - head: `...ber 2022, and three electronic databases were used for the bibliographic research, namely,`
-  - tail: `Science Direct, Scopus, and Web of Science. For the database search, pre-determined keywor...`
-- `4->5(body)`
-  - head: `...allows bibliometric maps to be examined in detail through various functionalities, such as`
-  - tail: `zooming, scrolling, and searching [11]. In the case of this review article, a VOSviewer Ma...`
-- `5->6(body)`
-  - head: `...are interconnected and linked to another, such as human-centric manufacturing, human-robot`
-  - tail: `collaboration, ethics, human-cyber-physical systems, society 5.0, human factors, resilient...`
-- `8->9(body)`
-  - head: `...nd control processes [48]; and in product and process design [49]. The application of lean`
-  - tail: `management tools to put humans at the centre of production processes has also been studied...`
 - `12->13(body)`
   - head: `...tainability, and human-centricity perspectives. _Int. J. Prod. Res._ **2022** . [CrossRef]`
   - tail: `9. Liberati, A.; Altman, D.G.; Tetzlaff, J.; Mulrow, C.; Gøtzsche, P.C.; Ioannidis, J.P.A....`
@@ -101,15 +80,30 @@ Judgements come from the page images and are kept in `join_regression_judgements
   - head: `...el for an inclusive workforce. _Int. J. Prod. Econ._ **2022** , _250_ , 108619. [CrossRef]`
   - tail: `**Disclaimer/Publisher’s Note:** The statements, opinions and data contained in all public...`
 
-## ICD2_Literatur_BrequeDeNulPetridisIndustry50HumanCentricResilient_2021
-
-### Removed by the new code: 0
-
-
 ### Added by the new code: 0
 
 
-### Unchanged: 19
+### Unchanged: 5
+
+- `1->2(body)`
+  - head: `...ls, i.e., in addition to job creation and resilient development, industrial sustainability`
+  - tail: `needs to be ensured by respecting the limits of our planet and the well-being of industria...`
+- `2->3(body)`
+  - head: `...ber 2022, and three electronic databases were used for the bibliographic research, namely,`
+  - tail: `Science Direct, Scopus, and Web of Science. For the database search, pre-determined keywor...`
+- `4->5(body)`
+  - head: `...allows bibliometric maps to be examined in detail through various functionalities, such as`
+  - tail: `zooming, scrolling, and searching [11]. In the case of this review article, a VOSviewer Ma...`
+- `5->6(body)`
+  - head: `...are interconnected and linked to another, such as human-centric manufacturing, human-robot`
+  - tail: `collaboration, ethics, human-cyber-physical systems, society 5.0, human factors, resilient...`
+- `8->9(body)`
+  - head: `...nd control processes [48]; and in product and process design [49]. The application of lean`
+  - tail: `management tools to put humans at the centre of production processes has also been studied...`
+
+## ICD2_Literatur_BrequeDeNulPetridisIndustry50HumanCentricResilient_2021
+
+### Removed by the new code: 5
 
 - `1->2(body)`
   - head: `...R&I PAPER SERIES POLICY BRIEF`
@@ -126,6 +120,12 @@ Judgements come from the page images and are kept in `join_regression_judgements
 - `1->2(body)`
   - head: `...y 5.0 Contact  Jose Cotta, Head of Unit F.5 Maija Breque, Lars De Nul, Athanasios Petridis`
   - tail: `Email <u>jose.cotta@ec.europa.eu maija.breque@ec.europa.eu, lars.de-nul@ec.europe.eu, atha...`
+
+### Added by the new code: 0
+
+
+### Unchanged: 14
+
 - `5->6(body)`
   - head: `...by having research and innovation drive the transition to a sustainable, human-centric and`
   - tail: `resilient European industry. It moves focus from solely shareholder value to stakeholder v...`
@@ -171,41 +171,14 @@ Judgements come from the page images and are kept in `join_regression_judgements
 
 ## ICD2_Literatur_EuropeanCommissionCop50FinalReport_2024
 
-### Removed by the new code: 0
+### Removed by the new code: 24
 
-
-### Added by the new code: 0
-
-
-### Unchanged: 33
-
-- `5->6(body)`
-  - head: `...at the transformation of business models for industry, and the development of Industry 5.0`
-  - tail: `metrics and indicators. The recommendations provided the backdrop for the high-level round...`
-- `8->9(body)`
-  - head: `...building the skills, organisational capabilities, information flows and operational models`
-  - tail: `that go hand-in-hand with the technological transformation of industry, to achieve Industr...`
-- `9->10(body)`
-  - head: `...scarce resources (energy, materials) and international competition, climate adaptation and`
-  - tail: `nature preservation, geopolitical pressures, ageing societies and changing societal values...`
 - `12->13(body)`
   - head: `... information: OPEN!NEXT – Transforming Collaborative Product Creation <u>(opennext.eu)</u>`
   - tail: `Continuing to support the growth of start-ups and companies that are by design tackling sy...`
-- `13->14(body)`
-  - head: `...s for a competitive industry. Moreover, as company structures are changing towards flatter`
-  - tail: `organisations, growth opportunities for younger workers should be re-thought, orienting to...`
-- `14->15(body)`
-  - head: `...re, company-level learning ecosystems are increasingly centred on learners and enhanced by`
-  - tail: `technology. They include tailoring learning to every learner’s different style of particip...`
 - `14->15(body)`
   - head: `...style of participation, social learning, teamwork and peer coaching, among others. ([^18])`
   - tail: `Aside from needed deep changes in the educational curricula and approaches will need to be...`
-- `19->20(body)`
-  - head: `...ntric Research & Innovation[^20], and focus especially on the transformative elements. The`
-  - tail: `Agenda would focus on the portfolio of actionsthat the European Commission could further t...`
-- `23->24(body)`
-  - head: `...ems, and work environments aimed at enhancing employee engagement, safety, well-being, and`
-  - tail: `productivity, while strengthening the human role through technology integration. The objec...`
 - `25->26(body)`
   - head: `...u>ICCS.gr – Ερευνητικό Πανεπιστημιακό Ινστιτούτο Συστημάτων Επικοινωνιών & Υπολογιστών</u>`
   - tail: `**Resilience** is the ability not only to withstand and cope with challenges but also to u...`
@@ -272,6 +245,33 @@ Judgements come from the page images and are kept in `join_regression_judgements
 - `41->42(body)`
   - head: `...es on the market; 3. Development of new intellectual assets (copyrights, trademarks etc.);`
   - tail: `4. Strategic partnerships with universities, start-ups, industries and other stakeholders ...`
+
+### Added by the new code: 0
+
+
+### Unchanged: 9
+
+- `5->6(body)`
+  - head: `...at the transformation of business models for industry, and the development of Industry 5.0`
+  - tail: `metrics and indicators. The recommendations provided the backdrop for the high-level round...`
+- `8->9(body)`
+  - head: `...building the skills, organisational capabilities, information flows and operational models`
+  - tail: `that go hand-in-hand with the technological transformation of industry, to achieve Industr...`
+- `9->10(body)`
+  - head: `...scarce resources (energy, materials) and international competition, climate adaptation and`
+  - tail: `nature preservation, geopolitical pressures, ageing societies and changing societal values...`
+- `13->14(body)`
+  - head: `...s for a competitive industry. Moreover, as company structures are changing towards flatter`
+  - tail: `organisations, growth opportunities for younger workers should be re-thought, orienting to...`
+- `14->15(body)`
+  - head: `...re, company-level learning ecosystems are increasingly centred on learners and enhanced by`
+  - tail: `technology. They include tailoring learning to every learner’s different style of particip...`
+- `19->20(body)`
+  - head: `...ntric Research & Innovation[^20], and focus especially on the transformative elements. The`
+  - tail: `Agenda would focus on the portfolio of actionsthat the European Commission could further t...`
+- `23->24(body)`
+  - head: `...ems, and work environments aimed at enhancing employee engagement, safety, well-being, and`
+  - tail: `productivity, while strengthening the human role through technology integration. The objec...`
 - `44->45(body)`
   - head: `...ological and psychological experts mutually develop human-centred participatory design and`
   - tail: `engineering methods and technologies for the flexible work scenarios to respond to the cha...`
@@ -314,13 +314,7 @@ Judgements come from the page images and are kept in `join_regression_judgements
 
 ## rspo42_b
 
-### Removed by the new code: 0
-
-
-### Added by the new code: 0
-
-
-### Unchanged: 15
+### Removed by the new code: 15
 
 - `1->2(body)`
   - head: `... palm products of such operations, including palm kernels, by-products, and waste products`
@@ -368,15 +362,15 @@ Judgements come from the page images and are kept in `join_regression_judgements
   - head: `...ss and innovation in standards, operations and certification, improving prosperity for all`
   - tail: `**Criteria**...`
 
-## rspo42_c
-
-### Removed by the new code: 0
-
-
 ### Added by the new code: 0
 
 
-### Unchanged: 4
+### Unchanged: 0
+
+
+## rspo42_c
+
+### Removed by the new code: 4
 
 - `4->6(body)`
   - head: `...oples, 1989 (No. 169) | Indigenous and Tribal Populations Recommendation, 1957 (No. 104) |`
@@ -390,4 +384,10 @@ Judgements come from the page images and are kept in `join_regression_judgements
 - `35->55(body)`
   - head: `...n of RaCP in November 2015, other documents may apply as evidence, e.g., HCV assessments |`
   - tail: `**Procedural Note on Metrics Template:** In P&C 2024, the indicator requiring UoCs to subm...`
+
+### Added by the new code: 0
+
+
+### Unchanged: 0
+
 

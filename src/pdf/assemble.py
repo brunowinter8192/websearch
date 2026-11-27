@@ -16,14 +16,17 @@ from src.pdf.worker_outputs import STATE_COMPLETE, format_unfinished, worker_sta
 
 PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n")
 FOOTNOTE_DEFINITION = re.compile(r"^\[\^[^\]]+\]:")
-TRAILING_FOOTNOTE_MARKS = re.compile(r"(\[\^[^\]]+\])+$")
+TRAILING_FOOTNOTE_MARKS = re.compile(r"(\(?\[\^[^\]]+\]\)?)+$")
 HYPHENATED_END = re.compile(r"[^\W\d_]-$")
 EMAIL_END = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 URL_END = re.compile(r"(https?://|www\.)\S+$")
 CITATION_END = re.compile(r"\([A-Z][^()]*\b\d{4}[a-z]?\)[*_]*$")
 BOLD_ONLY = re.compile(r"\*\*.*\*\*", re.DOTALL)
 HEADING_LINE_MARKS = re.compile(r"^(#+)", re.MULTILINE)
-LIST_ITEM = re.compile(r"^(- |\(\d+\) |([a-z]|[ivxl]+)\) )")
+LIST_ITEM = re.compile(r"^(- |\(\d+\) |\d+\. |([a-z]|[ivxl]+|[A-Z])\) )")
+OPEN_LAST_SENTENCE = re.compile(r"[.!?]\s+[A-Z][^.!?]*$")
+LINK_END = re.compile(r"</u>[*_]*$")
+PIPE_TABLE_START = "|"
 CONTINUATION_MARK = re.compile(r"^(- |> )")
 TRAILING_TAGS = re.compile(r"(</?[a-zA-Z][^<>]*>)+$")
 CAPTION_LABEL = re.compile(r"^\**(Table|TABLE|Fig\.|Figure|FIGURE) \d+(\.|—|\*| \(|$)")
@@ -148,7 +151,7 @@ def join_pages(pages: list[list[str]], running: set[str]) -> list[tuple[int, int
         while True:
             targets = open_targets(pages[index], running if index == 0 else set())
             found = first_continuation(pages, index + 1, targets)
-            if found is None or new_list_item(pages, index, targets[0], found):
+            if found is None or list_item_ends(pages, index, targets[0], found):
                 break
             planned = planned_joins(pages, index + 1, targets, found)
             for (kind, position), (page_index, paragraph_index) in reversed(planned):
@@ -244,9 +247,13 @@ def runs_on(paragraph: str) -> bool:
     return bool(text) and text[0].islower()
 
 
-def new_list_item(pages: list[list[str]], index: int, target: tuple[str, int], found: tuple[int, int]) -> bool:
-    page_index, paragraph_index = found
-    return bool(LIST_ITEM.match(pages[index][target[1]]) and LIST_ITEM.match(pages[page_index][paragraph_index]))
+def list_item_ends(pages: list[list[str]], index: int, target: tuple[str, int], found: tuple[int, int]) -> bool:
+    head, tail = pages[index][target[1]], pages[found[0]][found[1]]
+    if not LIST_ITEM.match(head):
+        return False
+    if LIST_ITEM.match(tail):
+        return True
+    return not runs_on(tail) and not OPEN_LAST_SENTENCE.search(head.rstrip())
 
 
 def planned_joins(
@@ -293,10 +300,18 @@ def imprint(paragraph: str) -> bool:
 
 
 def terminated(paragraph: str) -> bool:
-    if BOLD_ONLY.fullmatch(paragraph.strip()) or CITATION_END.search(paragraph.rstrip()):
+    if pipe_table(paragraph) or bold_only(paragraph) or CITATION_END.search(paragraph.rstrip()) or LINK_END.search(paragraph.rstrip()):
         return True
-    text = TRAILING_FOOTNOTE_MARKS.sub("", TRAILING_TAGS.sub("", paragraph.rstrip()).rstrip()).rstrip(CLOSING_CHARS)
+    text = TRAILING_FOOTNOTE_MARKS.sub("", TRAILING_TAGS.sub("", paragraph.rstrip()).rstrip()).rstrip().rstrip(CLOSING_CHARS)
     return bool(text) and (text[-1] in SENTENCE_END_CHARS or bool(EMAIL_END.search(text) or URL_END.search(text)))
+
+
+def pipe_table(paragraph: str) -> bool:
+    return paragraph.lstrip().startswith(PIPE_TABLE_START)
+
+
+def bold_only(paragraph: str) -> bool:
+    return bool(BOLD_ONLY.fullmatch(TRAILING_FOOTNOTE_MARKS.sub("", paragraph.strip()).rstrip()))
 
 
 def continuation(pages: list[list[str]], start: int) -> tuple[int, int] | None:
@@ -309,7 +324,7 @@ def continuation(pages: list[list[str]], start: int) -> tuple[int, int] | None:
             if paragraph.startswith("#") or footnote_definition(paragraphs, index):
                 return None
             if not skippable(paragraphs, index):
-                return page_index, index
+                return None if pipe_table(paragraph) or bold_only(paragraph) else (page_index, index)
     return None
 
 
