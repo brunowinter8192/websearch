@@ -563,3 +563,58 @@ def test_running_boxes_kept_on_page_one_are_listed_in_the_manifest(tmp_path, mon
     assert extract_workflow(str(pdf), str(batch_dir)).ok
     assert read_manifest(batch_dir)["running"] == ["**JCC 18** _Summer 2005_"]
     assert (batch_dir / "pages" / "p1.md").read_text() == "First page text\n\n**JCC 18** _Summer 2005_\n"
+
+
+def empty_chunks(count):
+    return [{"text": "", "page_boxes": [], "metadata": {"page_number": number}} for number in range(1, count + 1)]
+
+
+def colour_at(pixmap, x_share, y_share):
+    return pixmap.pixel(int(pixmap.width * x_share), int(pixmap.height * y_share))
+
+
+def test_a_rotated_scan_spread_without_text_is_split_into_its_left_and_right_book_page(tmp_path, monkeypatch, conversion_log):
+    document = pymupdf.open()
+    page = document.new_page(width=596, height=846)
+    page.draw_rect(pymupdf.Rect(0, 0, 596, 423), color=(1, 0, 0), fill=(1, 0, 0))
+    page.draw_rect(pymupdf.Rect(0, 423, 596, 846), color=(0, 0, 1), fill=(0, 0, 1))
+    page.set_rotation(90)
+    document.save(tmp_path / "Scan.pdf")
+    printed = pymupdf.open(tmp_path / "Scan.pdf")[0].get_pixmap(dpi=36)
+    fake_converter(monkeypatch, empty_chunks(2))
+    batch_dir = tmp_path / "batch"
+    report = extract_workflow(str(tmp_path / "Scan.pdf"), str(batch_dir))
+    assert report.ok, report.text
+    assert "spreads split into two pages: 1" in report.text
+    manifest = read_manifest(batch_dir)
+    assert (manifest["pages"], manifest["pdf"], manifest["spreads"]) == (2, str(batch_dir / "split.pdf"), [1])
+    split = pymupdf.open(batch_dir / "split.pdf")
+    assert [(round(page.rect.width), round(page.rect.height)) for page in split] == [(423, 596), (423, 596)]
+    left, right = (page.get_pixmap(dpi=36) for page in split)
+    assert colour_at(left, 0.5, 0.5) == colour_at(printed, 0.25, 0.5) != colour_at(printed, 0.75, 0.5) == colour_at(right, 0.5, 0.5)
+
+
+def landscape_pdf(path, rows):
+    document = pymupdf.open()
+    page = document.new_page(width=842, height=595)
+    for (x, y), text in rows:
+        page.insert_text((x, y), text, fontsize=10)
+    document.save(path)
+    return path
+
+
+def test_a_page_with_consecutive_page_numbers_in_its_halves_is_split_and_a_two_column_page_is_not(tmp_path, monkeypatch, conversion_log):
+    spread = landscape_pdf(tmp_path / "Spread.pdf", [((60, 100), "Markt und Moral"), ((480, 100), "Markets and Morality"),
+                                                     ((60, 570), "20"), ((770, 570), "21")])
+    fake_converter(monkeypatch, [chunk(1, [("text", [50, 90, 300, 110], "Markt und Moral"), ("page-footer", [55, 560, 75, 575], "20")]),
+                                 chunk(2, [("text", [50, 90, 300, 110], "Markets and Morality"), ("page-footer", [345, 560, 365, 575], "21")])])
+    report = extract_workflow(str(spread), str(tmp_path / "spread"))
+    assert report.ok, report.text
+    assert "spreads split into two pages: 1" in report.text and "pages=2 " in report.text
+    columns = landscape_pdf(tmp_path / "Columns.pdf", [((60, 100), "1.1 Roundtable"), ((480, 100), "The revised ToC"), ((415, 570), "9")])
+    fake_converter(monkeypatch, [chunk(1, [("text", [50, 90, 300, 110], "1.1 Roundtable"), ("text", [470, 90, 700, 110], "The revised ToC"),
+                                           ("page-footer", [410, 560, 430, 575], "9")])])
+    report = extract_workflow(str(columns), str(tmp_path / "columns"))
+    assert report.ok, report.text
+    assert "spreads split into two pages: none" in report.text and "pages=1 " in report.text
+    assert read_manifest(tmp_path / "columns")["pdf"] == str(columns.resolve())
