@@ -1,0 +1,564 @@
+{
+  "run_id": "371e7b990759",
+  "ts_start": "2026-11-27T18:03:10.343Z",
+  "pdf": "/private/tmp/rspo42_parts/rspo42_b.pdf",
+  "pdf_sha256": "65c3cc39878982cd96a7d228919864b89fe8c80c8ea525c7e4986e642cd49009",
+  "stem": "rspo42_b",
+  "pages": 88,
+  "worker_model": "claude-haiku-5-5[1m]",
+  "tables": [
+    "p3_0",
+    "p4_0",
+    "p9_0",
+    "p10_0",
+    "p12_0",
+    "p13_0",
+    "p16_0",
+    "p19_0",
+    "p22_0",
+    "p41_0",
+    "p44_0",
+    "p51_0",
+    "p52_0",
+    "p57_0",
+    "p58_0",
+    "p59_0",
+    "p63_0",
+    "p64_0",
+    "p65_0",
+    "p66_0",
+    "p67_0",
+    "p68_0",
+    "p69_0",
+    "p70_0",
+    "p71_0",
+    "p72_0",
+    "p73_0",
+    "p74_0",
+    "p75_0",
+    "p76_0",
+    "p77_0",
+    "p78_0",
+    "p79_0",
+    "p80_0",
+    "p81_0",
+    "p82_0",
+    "p83_0",
+    "p84_0",
+    "p85_0",
+    "p86_0",
+    "p87_0",
+    "p88_0"
+  ],
+  "figures": [
+    "p23_0",
+    "p62_0"
+  ],
+  "formulas": [],
+  "headings": [
+    "h1_0",
+    "h1_1",
+    "h1_2",
+    "h2_0",
+    "h2_1",
+    "h2_2",
+    "h2_3",
+    "h2_4",
+    "h3_0",
+    "h3_1",
+    "h3_2",
+    "h4_0",
+    "h4_1",
+    "h4_2",
+    "h4_3",
+    "h4_4",
+    "h5_0",
+    "h5_1",
+    "h5_2",
+    "h5_3",
+    "h6_0",
+    "h6_1",
+    "h6_2",
+    "h7_0",
+    "h7_1",
+    "h7_2",
+    "h7_3",
+    "h7_4",
+    "h7_5",
+    "h9_0",
+    "h11_0",
+    "h11_1",
+    "h11_2",
+    "h11_3",
+    "h11_4",
+    "h11_5",
+    "h11_6",
+    "h11_7",
+    "h15_0",
+    "h15_1",
+    "h15_2",
+    "h15_3",
+    "h16_0",
+    "h16_1",
+    "h17_0",
+    "h17_1",
+    "h17_2",
+    "h18_0",
+    "h18_1",
+    "h18_2",
+    "h18_3",
+    "h19_0",
+    "h19_1",
+    "h20_0",
+    "h20_1",
+    "h21_0",
+    "h21_1",
+    "h22_0",
+    "h22_1",
+    "h23_0",
+    "h23_1",
+    "h23_2",
+    "h23_3",
+    "h23_4",
+    "h24_0",
+    "h24_1",
+    "h25_0",
+    "h25_1",
+    "h26_0",
+    "h26_1",
+    "h26_2",
+    "h26_3",
+    "h26_4",
+    "h27_0",
+    "h27_1",
+    "h27_2",
+    "h27_3",
+    "h28_0",
+    "h28_1",
+    "h28_2",
+    "h29_0",
+    "h29_1",
+    "h30_0",
+    "h30_1",
+    "h31_0",
+    "h31_1",
+    "h32_0",
+    "h33_0",
+    "h33_1",
+    "h34_0",
+    "h34_1",
+    "h34_2",
+    "h34_3",
+    "h35_0",
+    "h35_1",
+    "h36_0",
+    "h36_1",
+    "h37_0",
+    "h37_1",
+    "h38_0",
+    "h38_1",
+    "h38_2",
+    "h39_0",
+    "h39_1",
+    "h39_2",
+    "h40_0",
+    "h40_1",
+    "h42_0",
+    "h42_1",
+    "h42_2",
+    "h43_0",
+    "h43_1",
+    "h43_2",
+    "h43_3",
+    "h44_0",
+    "h44_1",
+    "h45_0",
+    "h45_1",
+    "h45_2",
+    "h45_3",
+    "h46_0",
+    "h46_1",
+    "h47_0",
+    "h47_1",
+    "h47_2",
+    "h48_0",
+    "h48_1",
+    "h49_0",
+    "h50_0",
+    "h50_1",
+    "h51_0",
+    "h51_1",
+    "h52_0",
+    "h52_1",
+    "h53_0",
+    "h53_1",
+    "h53_2",
+    "h53_3",
+    "h53_4",
+    "h54_0",
+    "h54_1",
+    "h54_2",
+    "h55_0",
+    "h55_1",
+    "h55_2",
+    "h56_0",
+    "h56_1",
+    "h56_2",
+    "h56_3",
+    "h56_4",
+    "h57_0",
+    "h58_0",
+    "h58_1",
+    "h59_0",
+    "h59_1",
+    "h60_0",
+    "h60_1",
+    "h60_2",
+    "h60_3",
+    "h60_4",
+    "h61_0",
+    "h61_1",
+    "h61_2",
+    "h61_3",
+    "h61_4",
+    "h62_0",
+    "h62_1",
+    "h63_0"
+  ],
+  "running": [
+    "**13**"
+  ],
+  "workers": [
+    {
+      "name": "tables",
+      "prompt": "prompt_tables.md",
+      "outputs": [
+        "tables/p3_0_fixed.md",
+        "tables/p4_0_fixed.md",
+        "tables/p9_0_fixed.md",
+        "tables/p10_0_fixed.md",
+        "tables/p12_0_fixed.md",
+        "tables/p13_0_fixed.md",
+        "tables/p16_0_fixed.md",
+        "tables/p19_0_fixed.md",
+        "tables/p22_0_fixed.md",
+        "tables/p41_0_fixed.md",
+        "tables/p44_0_fixed.md",
+        "tables/p51_0_fixed.md",
+        "tables/p52_0_fixed.md",
+        "tables/p57_0_fixed.md",
+        "tables/p58_0_fixed.md",
+        "tables/p59_0_fixed.md",
+        "tables/p63_0_fixed.md",
+        "tables/p64_0_fixed.md",
+        "tables/p65_0_fixed.md",
+        "tables/p66_0_fixed.md",
+        "tables/p67_0_fixed.md",
+        "tables/p68_0_fixed.md",
+        "tables/p69_0_fixed.md",
+        "tables/p70_0_fixed.md",
+        "tables/p71_0_fixed.md",
+        "tables/p72_0_fixed.md",
+        "tables/p73_0_fixed.md",
+        "tables/p74_0_fixed.md",
+        "tables/p75_0_fixed.md",
+        "tables/p76_0_fixed.md",
+        "tables/p77_0_fixed.md",
+        "tables/p78_0_fixed.md",
+        "tables/p79_0_fixed.md",
+        "tables/p80_0_fixed.md",
+        "tables/p81_0_fixed.md",
+        "tables/p82_0_fixed.md",
+        "tables/p83_0_fixed.md",
+        "tables/p84_0_fixed.md",
+        "tables/p85_0_fixed.md",
+        "tables/p86_0_fixed.md",
+        "tables/p87_0_fixed.md",
+        "tables/p88_0_fixed.md"
+      ]
+    },
+    {
+      "name": "figures",
+      "prompt": "prompt_figures.md",
+      "outputs": [
+        "figures/p23_0_fixed.md",
+        "figures/p62_0_fixed.md"
+      ]
+    },
+    {
+      "name": "outline",
+      "prompt": "prompt_outline.md",
+      "outputs": [
+        "headings_fixed.json"
+      ]
+    },
+    {
+      "name": "pages-1-5",
+      "prompt": "prompt_pages_1-5.md",
+      "pages": [
+        1,
+        5
+      ],
+      "outputs": [
+        "pages/p1_fixed.md",
+        "pages/p2_fixed.md",
+        "pages/p3_fixed.md",
+        "pages/p4_fixed.md",
+        "pages/p5_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-6-10",
+      "prompt": "prompt_pages_6-10.md",
+      "pages": [
+        6,
+        10
+      ],
+      "outputs": [
+        "pages/p6_fixed.md",
+        "pages/p7_fixed.md",
+        "pages/p8_fixed.md",
+        "pages/p9_fixed.md",
+        "pages/p10_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-11-15",
+      "prompt": "prompt_pages_11-15.md",
+      "pages": [
+        11,
+        15
+      ],
+      "outputs": [
+        "pages/p11_fixed.md",
+        "pages/p12_fixed.md",
+        "pages/p13_fixed.md",
+        "pages/p14_fixed.md",
+        "pages/p15_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-16-20",
+      "prompt": "prompt_pages_16-20.md",
+      "pages": [
+        16,
+        20
+      ],
+      "outputs": [
+        "pages/p16_fixed.md",
+        "pages/p17_fixed.md",
+        "pages/p18_fixed.md",
+        "pages/p19_fixed.md",
+        "pages/p20_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-21-25",
+      "prompt": "prompt_pages_21-25.md",
+      "pages": [
+        21,
+        25
+      ],
+      "outputs": [
+        "pages/p21_fixed.md",
+        "pages/p22_fixed.md",
+        "pages/p23_fixed.md",
+        "pages/p24_fixed.md",
+        "pages/p25_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-26-30",
+      "prompt": "prompt_pages_26-30.md",
+      "pages": [
+        26,
+        30
+      ],
+      "outputs": [
+        "pages/p26_fixed.md",
+        "pages/p27_fixed.md",
+        "pages/p28_fixed.md",
+        "pages/p29_fixed.md",
+        "pages/p30_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-31-35",
+      "prompt": "prompt_pages_31-35.md",
+      "pages": [
+        31,
+        35
+      ],
+      "outputs": [
+        "pages/p31_fixed.md",
+        "pages/p32_fixed.md",
+        "pages/p33_fixed.md",
+        "pages/p34_fixed.md",
+        "pages/p35_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-36-40",
+      "prompt": "prompt_pages_36-40.md",
+      "pages": [
+        36,
+        40
+      ],
+      "outputs": [
+        "pages/p36_fixed.md",
+        "pages/p37_fixed.md",
+        "pages/p38_fixed.md",
+        "pages/p39_fixed.md",
+        "pages/p40_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-41-45",
+      "prompt": "prompt_pages_41-45.md",
+      "pages": [
+        41,
+        45
+      ],
+      "outputs": [
+        "pages/p41_fixed.md",
+        "pages/p42_fixed.md",
+        "pages/p43_fixed.md",
+        "pages/p44_fixed.md",
+        "pages/p45_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-46-50",
+      "prompt": "prompt_pages_46-50.md",
+      "pages": [
+        46,
+        50
+      ],
+      "outputs": [
+        "pages/p46_fixed.md",
+        "pages/p47_fixed.md",
+        "pages/p48_fixed.md",
+        "pages/p49_fixed.md",
+        "pages/p50_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-51-55",
+      "prompt": "prompt_pages_51-55.md",
+      "pages": [
+        51,
+        55
+      ],
+      "outputs": [
+        "pages/p51_fixed.md",
+        "pages/p52_fixed.md",
+        "pages/p53_fixed.md",
+        "pages/p54_fixed.md",
+        "pages/p55_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-56-60",
+      "prompt": "prompt_pages_56-60.md",
+      "pages": [
+        56,
+        60
+      ],
+      "outputs": [
+        "pages/p56_fixed.md",
+        "pages/p57_fixed.md",
+        "pages/p58_fixed.md",
+        "pages/p59_fixed.md",
+        "pages/p60_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-61-65",
+      "prompt": "prompt_pages_61-65.md",
+      "pages": [
+        61,
+        65
+      ],
+      "outputs": [
+        "pages/p61_fixed.md",
+        "pages/p62_fixed.md",
+        "pages/p63_fixed.md",
+        "pages/p64_fixed.md",
+        "pages/p65_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-66-70",
+      "prompt": "prompt_pages_66-70.md",
+      "pages": [
+        66,
+        70
+      ],
+      "outputs": [
+        "pages/p66_fixed.md",
+        "pages/p67_fixed.md",
+        "pages/p68_fixed.md",
+        "pages/p69_fixed.md",
+        "pages/p70_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-71-75",
+      "prompt": "prompt_pages_71-75.md",
+      "pages": [
+        71,
+        75
+      ],
+      "outputs": [
+        "pages/p71_fixed.md",
+        "pages/p72_fixed.md",
+        "pages/p73_fixed.md",
+        "pages/p74_fixed.md",
+        "pages/p75_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-76-80",
+      "prompt": "prompt_pages_76-80.md",
+      "pages": [
+        76,
+        80
+      ],
+      "outputs": [
+        "pages/p76_fixed.md",
+        "pages/p77_fixed.md",
+        "pages/p78_fixed.md",
+        "pages/p79_fixed.md",
+        "pages/p80_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-81-85",
+      "prompt": "prompt_pages_81-85.md",
+      "pages": [
+        81,
+        85
+      ],
+      "outputs": [
+        "pages/p81_fixed.md",
+        "pages/p82_fixed.md",
+        "pages/p83_fixed.md",
+        "pages/p84_fixed.md",
+        "pages/p85_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-86-88",
+      "prompt": "prompt_pages_86-88.md",
+      "pages": [
+        86,
+        88
+      ],
+      "outputs": [
+        "pages/p86_fixed.md",
+        "pages/p87_fixed.md",
+        "pages/p88_fixed.md"
+      ]
+    }
+  ]
+}

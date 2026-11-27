@@ -1,0 +1,13 @@
+## **2 Literature review**
+
+### _2.1 Industry 5.0 and Industry 4.0_
+
+Industry 5.0 has its roots in the concept of “Industry 4.0,” which has been coined in Germany in 2011<sup>vi</sup> , as a future project and part of the country’s high-tech strategy to be commonly adopted by business, science and decision-makers. It was originally linked to how and to what extent the country had succeeded during the first decade of the 21<sup>st</sup> century and how it could be more effective in the coming decades in order to keep the number of employees in production largely stable. It was focused not only to better meet the economic but also the special ecological requirements of "green production" for a carbon-neutral, energy-efficient industry.
+
+In 2013, Acatech (the German Academy of Engineering Sciences) presented a research agenda and implementation recommendations, which were developed at the instigation of the Federal Ministry of Research (BMBF) and based on the "National Roadmap Embedded Systems". It described the impact that the Internet of Things (IoT) was going to have on the organisation of production thanks to a new interplay between humans and machines and a new wave of digital application to manufacturing. Deutsche Bank (2014) suggested that adoption of Industry 4.0<sup>vii</sup> was to become the “factory outfitter of the world”. Professor Klaus Schwab, founder and executive chair of the World Economic Forum, has published two books<sup>viiiix</sup> in which he describes how Industry 4.0 is fundamentally different from previous industrial concepts, which were characterized mainly by advances in technology.
+
+The term has been influential internationally and already used in a number of alternative ways by think tanks, business leaders, international organisations and policy makers. Advanced and manufacturing-intensive economies such as China have identified how it would apply in their own context. The "Made in China 2025" governmental initiative draws direct inspiration from "Industry 4.0," focusing on revitalizing the Chinese manufacturing industry and achieving a smooth shift.
+
+Over its ten years of life, Industry 4.0 has focused less on the original principles of social fairness and sustainability, and more on digitalisation and AI-driven technologies for increasing the efficiency and flexibility of production. The concept of Industry 5.0 provides a different focus and highlights the importance of research and innovation to support industry in its long-term service to humanity within planetary boundaries.
+
+For an overview of early academic writing on the concept of Industry 5.0, see Annex II.

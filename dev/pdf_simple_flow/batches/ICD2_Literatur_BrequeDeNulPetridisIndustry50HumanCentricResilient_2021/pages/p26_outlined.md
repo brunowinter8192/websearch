@@ -1,0 +1,3 @@
+lines, remotely operated factories, use of new materials, and real-time risk monitoring and management can help industry attain the resilience it needs.
+
+A special role will be played by digital technologies. While digital interconnection will enable a host of resilient technologies (including data gathering, automated risk analysis and automated mitigation measures), an increased dependence on digital technologies exposes industry to technical disruptions, due to malfunctions as well as cyberattacks. Research and innovation will play a key role in developing the cybersecurity required for the resilient industry of the future.

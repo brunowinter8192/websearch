@@ -1,0 +1,115 @@
+{
+  "run_id": "7cfbe2dba82b",
+  "ts_start": "2026-11-25T12:19:26.045Z",
+  "pdf": "/Users/brunowinter2000/Documents/ai/Meta/ClaudeCode/cli/rag-cli/data/pdf/wise2627/ICD2_Literatur_AlvesLimaGasparIndustry50HumanCentredApproach_2023.pdf",
+  "pdf_sha256": "36971afc4d2baf316cdfdd43590a2ecd1cebe576d161e07bfab25dba0f64020a",
+  "stem": "ICD2_Literatur_AlvesLimaGasparIndustry50HumanCentredApproach_2023",
+  "pages": 15,
+  "worker_model": "claude-haiku-5-5[1m]",
+  "tables": [],
+  "figures": [
+    "p1_0",
+    "p1_1",
+    "p1_2",
+    "p3_0",
+    "p4_0",
+    "p5_0",
+    "p5_1",
+    "p11_0"
+  ],
+  "formulas": [],
+  "headings": [
+    "h1_0",
+    "h1_1",
+    "h2_0",
+    "h2_1",
+    "h2_2",
+    "h3_0",
+    "h3_1",
+    "h6_0",
+    "h6_1",
+    "h7_0",
+    "h8_0",
+    "h9_0",
+    "h9_1",
+    "h9_2",
+    "h10_0",
+    "h10_1",
+    "h11_0",
+    "h12_0",
+    "h12_1"
+  ],
+  "running": [
+    "**_processes_**",
+    "_Processes_ **2023** , _11_ , 193. https://doi.org/10.3390/pr11010193",
+    "https://www.mdpi.com/journal/processes"
+  ],
+  "workers": [
+    {
+      "name": "figures",
+      "prompt": "prompt_figures.md",
+      "outputs": [
+        "figures/p1_0_fixed.md",
+        "figures/p1_1_fixed.md",
+        "figures/p1_2_fixed.md",
+        "figures/p3_0_fixed.md",
+        "figures/p4_0_fixed.md",
+        "figures/p5_0_fixed.md",
+        "figures/p5_1_fixed.md",
+        "figures/p11_0_fixed.md"
+      ]
+    },
+    {
+      "name": "outline",
+      "prompt": "prompt_outline.md",
+      "outputs": [
+        "headings_fixed.json"
+      ]
+    },
+    {
+      "name": "pages-1-5",
+      "prompt": "prompt_pages_1-5.md",
+      "pages": [
+        1,
+        5
+      ],
+      "outputs": [
+        "pages/p1_fixed.md",
+        "pages/p2_fixed.md",
+        "pages/p3_fixed.md",
+        "pages/p4_fixed.md",
+        "pages/p5_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-6-10",
+      "prompt": "prompt_pages_6-10.md",
+      "pages": [
+        6,
+        10
+      ],
+      "outputs": [
+        "pages/p6_fixed.md",
+        "pages/p7_fixed.md",
+        "pages/p8_fixed.md",
+        "pages/p9_fixed.md",
+        "pages/p10_fixed.md"
+      ]
+    },
+    {
+      "name": "pages-11-15",
+      "prompt": "prompt_pages_11-15.md",
+      "pages": [
+        11,
+        15
+      ],
+      "outputs": [
+        "pages/p11_fixed.md",
+        "pages/p12_fixed.md",
+        "pages/p13_fixed.md",
+        "pages/p14_fixed.md",
+        "pages/p15_fixed.md"
+      ]
+    }
+  ]
+}

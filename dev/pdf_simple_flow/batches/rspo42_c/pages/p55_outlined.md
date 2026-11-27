@@ -1,0 +1,3 @@
+<!-- TABLE p55_0 -->
+
+**Procedural Note on Metrics Template:** In P&C 2024, the indicator requiring UoCs to submit Metrics Template has been removed (Reference: Indicator 3.2.2 in P&C 2018). Data previously reported in the P&C 2018 Metrics Template will continue to be gathered from UoCs at the pre-audit stage of P&C 2024 audits together with other pre-audit data required by RSPO auditors, as developed in the RSPO Information System. This revision in RSPO’s approach to gathering metricated data as part of P&C certification is intended to streamline existing processes and address known issues of undue administrative/operational burden.
