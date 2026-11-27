@@ -61,7 +61,6 @@ def findings_path(batch_dir: Path, run: dict) -> Path:
     return run_dir(batch_dir, run["run"]) / FINDINGS_FILE_NAME
 
 
-# Writes findings.md from the findings files of the part workers once every part has written its file
 def merge_part_findings(batch_dir: Path, run: dict) -> None:
     target = findings_path(batch_dir, run)
     parts = [run_dir(batch_dir, run["run"]) / part["findings"] for part in run.get("parts", [])]

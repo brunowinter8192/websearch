@@ -97,7 +97,6 @@ def write_new_run(manifest: dict, batch_dir: Path, runs: list[dict], pages: list
     return run
 
 
-# One part per SAMPLE_PART_EXCERPTS excerpts: each part has its own prompt and findings file, for one worker each
 def plan_parts(excerpts: list[dict]) -> list[dict]:
     groups = [excerpts[first:first + SAMPLE_PART_EXCERPTS] for first in range(0, len(excerpts), SAMPLE_PART_EXCERPTS)]
     return [
