@@ -65,6 +65,8 @@ def test_extract_on_a_generated_pdf_writes_pages_prompts_manifest_and_start_reco
     assert "{{" not in prompt and "pages 6 to 7" in prompt
     assert f"{batch_dir}/page_png/pN.png" in prompt and f"{batch_dir}/pages/pN_outlined.md" in prompt
     assert "Change nothing else" in prompt and "[unreadable]" in prompt and "[^*]" in prompt
+    assert "A table that contains a heading line (a line starting with #) is not written as a pipe table" in prompt
+    assert "Running headers, running footers and page numbers of the print are removed." in prompt
     assert "Bookmarks can be incomplete or wrong" in (batch_dir / "prompt_outline.md").read_text()
     assert "Every entry on it gets level 0, also the title of the work printed there." in (batch_dir / "prompt_outline.md").read_text()
     (start,) = read_log(conversion_log)
@@ -139,6 +141,7 @@ def test_boxes_become_placeholders_crops_headings_and_region_workers(tmp_path, m
     figures_prompt = (batch_dir / "prompt_figures.md").read_text()
     assert "**Figure description (not source text):**" in figures_prompt
     assert "Do not give a value for every single data point" in figures_prompt
+    assert "A picture that shows only printed text is written as that text, word for word" in figures_prompt
 
 
 def test_a_box_class_never_observed_fails_extract_and_is_logged(tmp_path, monkeypatch, conversion_log):

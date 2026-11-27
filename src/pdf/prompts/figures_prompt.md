@@ -15,7 +15,10 @@ Steps:
 2. When every <id>_fixed.md is written, reply with one line per picture: id and whether anything was unreadable.
 
 Rules:
-- <id>_fixed.md holds exactly one paragraph, and it starts with **Figure description (not source text):**
+- <id>_fixed.md holds exactly one paragraph, and it starts with **Figure description (not source text):** The two exceptions follow.
+- A picture that shows only printed text is written as that text, word for word, not as a figure description.
+- A picture that shows a table is written as a Markdown pipe table, not as a figure description.
+- A blank to fill in is written as _____.
 - Describe what the picture shows: the kind of picture, every label and every box text, the relations between the elements (arrows, groupings, hierarchy), axes with their labels and ranges, the legend, the overall course of each data series, and the clearly marked points such as maximum, minimum, start and end.
 - Every word of <id>_missing.txt is printed in the picture and must appear in <id>_fixed.md where the description reaches the part of the image that shows it.
 - Do not give a value for every single data point. Give a value only where it can be read reliably from the image.
